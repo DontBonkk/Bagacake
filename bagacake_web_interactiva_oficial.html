@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BagaCake — La cerveza que no podrás parar de comer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            kraft: {
+              50: '#FAF7F2',
+              100: '#F5EFE6',
+              200: '#EAE0D2',
+              300: '#D8C7B1',
+              400: '#BFA78A',
+            },
+            espresso: {
+              700: '#5D4037',
+              800: '#4E342E',
+              900: '#3E2723',
+              950: '#2A1916',
+            },
+            malta: {
+              400: '#DDA152',
+              500: '#C88A3B',
+              600: '#A96F26',
+            },
+            salvia: {
+              500: '#5B8059',
+              600: '#4A6B48',
+              700: '#395437',
+            }
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'pouch': '0 25px 50px -12px rgba(62, 39, 35, 0.28), inset 0 2px 6px rgba(255,255,255,0.6)',
+            'card': '0 10px 30px -5px rgba(62, 39, 35, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F5EFE6;
+      color: #3E2723;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Textura sutil tipo papel kraft */
+    .bg-kraft-texture {
+      background-color: #F5EFE6;
+      background-image: radial-gradient(rgba(62, 39, 35, 0.045) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+    /* Forma orgánica del sello principal del Doypack */
+    .baga-badge-shape {
+      border-radius: 48% 52% 46% 54% / 38% 42% 58% 62%;
+    }
+    /* Estilizado del Doypack realista */
+    .doypack-body {
+      background: linear-gradient(135deg, #EFE5D6 0%, #E2D3BE 55%, #D3C0A6 100%);
+      border-radius: 28px 18px 34px 34px;
+      position: relative;
+    }
+    .doypack-body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 25%, rgba(62,39,35,0.06) 85%, rgba(62,39,35,0.14) 100%);
+      pointer-events: none;
+    }
+    .doypack-bottom-fold {
+      background: linear-gradient(180deg, rgba(62,39,35,0.08) 0%, rgba(255,255,255,0.25) 100%);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    }
+    input[type="range"] {
+      accent-color: #C88A3B;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.06); opacity: 0.2; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .timer-active-ring {
+      animation: pulse-ring 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-kraft-texture antialiased selection:bg-malta-500 selection:text-white">
+
+  <!-- Toast Notification Container (Reemplaza alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-40 bg-kraft-100/90 backdrop-blur-md border-b border-kraft-300/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <a href="#inicio" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 bg-espresso-900 baga-badge-shape flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <!-- Grano de cebada SVG -->
+          <svg class="w-5 h-5 text-malta-400" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C7.5 4.8 5 9.2 5 13.8C5 17.8 7.9 21 12 22C16.1 21 19 17.8 19 13.8C19 9.2 16.5 4.8 12 2ZM12 5.2C13.6 7.5 14.5 10.2 14.5 13.2C14.5 15.8 13.5 18 12 19.3C10.5 18 9.5 15.8 9.5 13.2C9.5 10.2 10.4 7.5 12 5.2Z"/>
+          </svg>
+        </div>
+        <span class="font-serif font-extrabold text-2xl tracking-tight text-espresso-900">bagacake</span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-espresso-800">
+        <a href="#como-funciona" data-i18n="nav_how" class="hover:text-malta-600 transition-colors">Cómo funciona</a>
+        <a href="#calculadora" data-i18n="nav_calc" class="hover:text-malta-600 transition-colors">Calculadora 500g</a>
+        <a href="#recetas" data-i18n="nav_recipes" class="hover:text-malta-600 transition-colors">Recetas 2'</a>
+        <a href="#trazabilidad" data-i18n="nav_trace" class="hover:text-malta-600 transition-colors">Trazabilidad QR</a>
+        <a href="#nutricion" data-i18n="nav_nutri" class="hover:text-malta-600 transition-colors">Nutrición</a>
+        <a href="#donde" data-i18n="nav_where" class="hover:text-malta-600 transition-colors">Dónde encontrarlo</a>
+      </nav>
+
+      <!-- Language Toggle & Mobile Menu Button -->
+      <div class="flex items-center gap-2.5">
+        <div class="inline-flex rounded-full bg-kraft-200 p-1 border border-kraft-300" role="group" aria-label="Selector de idioma">
+          <button id="lang-es" onclick="setLanguage('es')" class="px-3 py-1 rounded-full text-xs font-bold transition-all bg-espresso-900 text-kraft-50 shadow-sm">ES</button>
+          <button id="lang-ca" onclick="setLanguage('ca')" class="px-3 py-1 rounded-full text-xs font-bold transition-all text-espresso-800 hover:text-espresso-950">CA</button>
+        </div>
+
+        <a href="#calculadora" data-i18n="nav_cta" class="hidden sm:inline-flex items-center gap-1.5 bg-malta-500 hover:bg-malta-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-sm transition-all">
+          <span>Calcular raciones</span>
+        </a>
+
+        <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-kraft-200 text-espresso-900 hover:bg-kraft-300 transition-colors" aria-label="Abrir menú">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-kraft-100 border-b border-kraft-300 px-4 pt-2 pb-5 space-y-2">
+      <a href="#como-funciona" onclick="toggleMobileMenu()" data-i18n="nav_how" class="block py-2.5 px-3 rounded-xl font-semibold text-espresso-900 hover:bg-kraft-200">Cómo funciona</a>
+      <a href="#calculadora" onclick="toggleMobileMenu()" data-i18n="nav_calc" class="block py-2.5 px-3 rounded-xl font-semibold text-espresso-900 hover:bg-kraft-200">Calculadora 500g</a>
+      <a href="#recetas" onclick="toggleMobileMenu()" data-i18n="nav_recipes" class="block py-2.5 px-3 rounded-xl font-semibold text-espresso-900 hover:bg-kraft-200">Recetas 2'</a>
+      <a href="#trazabilidad" onclick="toggleMobileMenu()" data-i18n="nav_trace" class="block py-2.5 px-3 rounded-xl font-semibold text-espresso-900 hover:bg-kraft-200">Trazabilidad QR</a>
+      <a href="#nutricion" onclick="toggleMobileMenu()" data-i18n="nav_nutri" class="block py-2.5 px-3 rounded-xl font-semibold text-espresso-900 hover:bg-kraft-200">Nutrición</a>
+      <a href="#donde" onclick="toggleMobileMenu()" data-i18n="nav_where" class="block py-2.5 px-3 rounded-xl font-semibold text-espresso-900 hover:bg-kraft-200">Dónde encontrarlo</a>
+    </div>
+  </header>
+
+  <!-- 1. HERO SECTION -->
+  <section id="inicio" class="relative overflow-hidden pt-8 pb-16 sm:pt-14 sm:pb-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Left Copy Column -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-salvia-600/15 border border-salvia-600/30 text-salvia-700 text-xs sm:text-sm font-bold">
+            <span class="w-2 h-2 rounded-full bg-salvia-600 animate-pulse"></span>
+            <span data-i18n="hero_pill">5ª Gama Refrigerada · 22% Bagazo de Cerveza Recuperado</span>
+          </div>
+
+          <h1 data-i18n="hero_title" class="font-serif font-extrabold text-4xl sm:text-5xl lg:text-6xl text-espresso-900 leading-[1.08] tracking-tight">
+            La cerveza que no podrás parar de comer.
+          </h1>
+
+          <p data-i18n="hero_subtitle" class="text-lg sm:text-xl text-espresso-700 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+            Masa fresca lista para hornear o cocinar en microondas. <strong class="text-espresso-900">Sin pesar · Sin mezclar · Sin ensuciar.</strong> Todo el sabor artesanal del cereal malteado en un postre esponjoso, alto en fibra y sin azúcares añadidos.
+          </p>
+
+          <!-- CTAs -->
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+            <a href="#recetas" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-espresso-900 hover:bg-espresso-800 text-kraft-50 font-bold px-7 py-4 rounded-2xl shadow-lg transition-all">
+              <span data-i18n="hero_btn_recipes">Ver recetas en 2 min</span>
+              <svg class="w-4 h-4 text-malta-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </a>
+            <a href="#trazabilidad" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-kraft-200 hover:bg-kraft-300 text-espresso-900 font-bold px-7 py-4 rounded-2xl border border-kraft-300 transition-all">
+              <svg class="w-5 h-5 text-salvia-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+              <span data-i18n="hero_btn_qr">Escanear lote cervecero</span>
+            </a>
+          </div>
+
+          <!-- Quick Impact KPIs -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-5 pt-6 border-t border-kraft-300/80 max-w-xl mx-auto lg:mx-0">
+            <div class="bg-kraft-50/80 p-3.5 rounded-2xl border border-kraft-300/60">
+              <div class="font-serif font-extrabold text-2xl sm:text-3xl text-malta-600">2 min</div>
+              <div data-i18n="kpi_1" class="text-xs sm:text-sm font-medium text-espresso-700">En microondas (800W)</div>
+            </div>
+            <div class="bg-kraft-50/80 p-3.5 rounded-2xl border border-kraft-300/60">
+              <div class="font-serif font-extrabold text-2xl sm:text-3xl text-salvia-600">14,7 g</div>
+              <div data-i18n="kpi_2" class="text-xs sm:text-sm font-medium text-espresso-700">Fibra por 100 g</div>
+            </div>
+            <div class="bg-kraft-50/80 p-3.5 rounded-2xl border border-kraft-300/60">
+              <div class="font-serif font-extrabold text-2xl sm:text-3xl text-espresso-900">1 = 3</div>
+              <div data-i18n="kpi_3" class="text-xs sm:text-sm font-medium text-espresso-700">Envase, 3 recetas</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Visual Column: Realistic CSS Doypack 500g Mockup -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-full max-w-[340px] sm:max-w-[370px] pt-6">
+            
+            <!-- Spout Cap (Tapón dosificador superior izquierdo) -->
+            <div class="absolute top-1 left-6 z-20 -rotate-[32deg] flex flex-col items-center">
+              <div class="w-12 h-6 bg-gradient-to-r from-gray-100 via-white to-gray-200 rounded-t-md border border-gray-300 shadow-sm flex justify-around px-1 py-0.5">
+                <span class="w-0.5 h-full bg-gray-300"></span>
+                <span class="w-0.5 h-full bg-gray-300"></span>
+                <span class="w-0.5 h-full bg-gray-300"></span>
+                <span class="w-0.5 h-full bg-gray-300"></span>
+                <span class="w-0.5 h-full bg-gray-300"></span>
+              </div>
+              <div class="w-14 h-2.5 bg-gray-200 border border-gray-300 rounded-sm"></div>
+              <div class="w-9 h-3 bg-kraft-300 border-x border-espresso-700/20"></div>
+            </div>
+
+            <!-- Doypack Pouch Container -->
+            <div class="doypack-body shadow-pouch border border-kraft-300 p-5 sm:p-6 pt-8 pb-6 flex flex-col justify-between min-h-[450px]">
+              
+              <!-- Top Row: Main Organic Logo Badge + 3 Official Circular Seals -->
+              <div class="flex items-start justify-between gap-2">
+                <!-- Central-Left Brand Emblem -->
+                <div class="bg-espresso-900 baga-badge-shape px-6 py-5 text-center shadow-md flex-1 transform -rotate-1">
+                  <svg class="w-6 h-6 text-malta-500 mx-auto mb-1" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C7.5 4.8 5 9.2 5 13.8C5 17.8 7.9 21 12 22C16.1 21 19 17.8 19 13.8C19 9.2 16.5 4.8 12 2ZM12 5.2C13.6 7.5 14.5 10.2 14.5 13.2C14.5 15.8 13.5 18 12 19.3C10.5 18 9.5 15.8 9.5 13.2C9.5 10.2 10.4 7.5 12 5.2Z"/>
+                  </svg>
+                  <div class="font-serif font-extrabold text-3xl leading-none text-kraft-50 tracking-tight">baga</div>
+                  <div class="font-serif font-extrabold text-3xl leading-none text-kraft-50 tracking-tight">cake</div>
+                </div>
+
+                <!-- 3 Official Packaging Seals -->
+                <div class="flex flex-col gap-2 pt-1">
+                  <div class="w-16 h-16 rounded-full bg-malta-600 text-white flex flex-col items-center justify-center text-center p-1 shadow border-2 border-kraft-100">
+                    <span data-i18n="seal_fiber_1" class="text-[9px] font-extrabold uppercase leading-tight">ALTO EN</span>
+                    <span data-i18n="seal_fiber_2" class="text-[10px] font-black uppercase leading-tight">FIBRA</span>
+                    <span class="text-[8px] opacity-90">14,7g/100g</span>
+                  </div>
+                  <div class="w-16 h-16 rounded-full bg-espresso-900 text-kraft-100 flex flex-col items-center justify-center text-center p-1 shadow border-2 border-kraft-100">
+                    <span class="text-[9px] font-extrabold uppercase tracking-wider leading-tight">UPCYCLED*</span>
+                    <span class="text-[8px] text-malta-400 font-bold">22% BAGAZO</span>
+                  </div>
+                  <div class="w-16 h-16 rounded-full bg-salvia-600 text-white flex flex-col items-center justify-center text-center p-1 shadow border-2 border-kraft-100">
+                    <span class="text-[9px] font-extrabold uppercase leading-tight">100%</span>
+                    <span data-i18n="seal_vegan" class="text-[10px] font-black uppercase leading-tight">VEGANO</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tagline on Pouch -->
+              <div class="text-center my-3">
+                <p data-i18n="pouch_slogan" class="text-[11px] font-extrabold uppercase tracking-wider text-espresso-900">
+                  LA CERVEZA QUE NO PODRÁS PARAR DE COMER
+                </p>
+                <p data-i18n="pouch_sub" class="text-[9px] font-semibold uppercase tracking-widest text-espresso-700 mt-0.5">
+                  SIN PESAR · SIN MEZCLAR · SIN ENSUCIAR
+                </p>
+              </div>
+
+              <!-- 1 MASA · 3 RECETAS mini cards -->
+              <div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="h-px bg-espresso-900/20 flex-1"></span>
+                  <span data-i18n="pouch_3recipes" class="text-[10px] font-extrabold uppercase tracking-widest text-espresso-900">1 MASA · 3 RECETAS</span>
+                  <span class="h-px bg-espresso-900/20 flex-1"></span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-center">
+                  <div class="bg-espresso-900 text-kraft-50 rounded-xl p-2">
+                    <div class="text-[10px] font-extrabold">CAKE</div>
+                    <div class="text-[8px] text-kraft-300">1 cake 14 cm</div>
+                    <div class="text-[7px] bg-espresso-800 rounded mt-1 py-0.5 text-malta-400 font-semibold">180°C · 35-40'</div>
+                  </div>
+                  <div class="bg-espresso-900 text-kraft-50 rounded-xl p-2">
+                    <div data-i18n="pouch_muffins" class="text-[10px] font-extrabold">MAGDALENAS</div>
+                    <div class="text-[8px] text-kraft-300">10 uds · 50g</div>
+                    <div class="text-[7px] bg-espresso-800 rounded mt-1 py-0.5 text-malta-400 font-semibold">180°C · 18-20'</div>
+                  </div>
+                  <div class="bg-espresso-900 text-kraft-50 rounded-xl p-2">
+                    <div class="text-[10px] font-extrabold">MUG CAKES</div>
+                    <div class="text-[8px] text-kraft-300">4 × 125 g</div>
+                    <div class="text-[7px] bg-espresso-800 rounded mt-1 py-0.5 text-malta-400 font-semibold">800W · 2 min</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Pouch Info -->
+              <div class="flex items-end justify-between pt-3 mt-2 border-t border-espresso-900/15">
+                <div class="text-[9px] text-espresso-800 leading-tight">
+                  <div class="font-bold flex items-center gap-1">
+                    <span>❄️</span>
+                    <span data-i18n="pouch_fridge">Conservar en nevera 0–4 °C</span>
+                  </div>
+                  <div data-i18n="pouch_raw" class="text-[8px] text-espresso-700 mt-0.5">Producto crudo: cocinar antes de consumir</div>
+                </div>
+                <div class="font-serif font-extrabold text-2xl text-espresso-900 leading-none">500 g</div>
+              </div>
+
+              <!-- Bottom Gusset Shadow -->
+              <div class="doypack-bottom-fold h-3 -mx-5 -mb-6 mt-2"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. CÓMO FUNCIONA (3 PASOS) -->
+  <section id="como-funciona" class="py-16 bg-kraft-200/60 border-y border-kraft-300/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span data-i18n="how_eyebrow" class="text-xs font-extrabold uppercase tracking-widest text-malta-600">Listo en 3 gestos</span>
+        <h2 data-i18n="how_title" class="font-serif font-bold text-3xl sm:text-4xl text-espresso-900 mt-2">De la nevera a tu taza en 2 minutos</h2>
+        <p data-i18n="how_desc" class="text-espresso-700 mt-3">Gracias a nuestro gasificante térmico retardado (se activa solo al superar los 60 °C), la masa se mantiene fresca y fluida en tu nevera.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Step 1 -->
+        <div class="bg-kraft-50 rounded-3xl p-7 shadow-card border border-kraft-300/70 relative overflow-hidden group hover:-translate-y-1 transition-transform">
+          <div class="w-12 h-12 rounded-2xl bg-espresso-900 text-malta-400 font-serif font-extrabold text-xl flex items-center justify-center mb-5">1</div>
+          <h3 data-i18n="step1_title" class="font-serif font-bold text-xl text-espresso-900 mb-2">Abre el tapón</h3>
+          <p data-i18n="step1_desc" class="text-sm text-espresso-700 leading-relaxed">Agita suavemente el Doypack Mono-PE reciclable y desenrosca su boquilla dosificadora. Sin bolsas que se rompen ni harina por la encimera.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-kraft-50 rounded-3xl p-7 shadow-card border border-kraft-300/70 relative overflow-hidden group hover:-translate-y-1 transition-transform">
+          <div class="w-12 h-12 rounded-2xl bg-espresso-900 text-malta-400 font-serif font-extrabold text-xl flex items-center justify-center mb-5">2</div>
+          <h3 data-i18n="step2_title" class="font-serif font-bold text-xl text-espresso-900 mb-2">Vierte en el molde o taza</h3>
+          <p data-i18n="step2_desc" class="text-sm text-espresso-700 leading-relaxed">Dosifica la cantidad justa: 125 g en una taza para mug cake, 50 g en cápsulas de magdalena o los 500 g enteros en un molde de 14 cm.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-kraft-50 rounded-3xl p-7 shadow-card border border-kraft-300/70 relative overflow-hidden group hover:-translate-y-1 transition-transform">
+          <div class="w-12 h-12 rounded-2xl bg-espresso-900 text-malta-400 font-serif font-extrabold text-xl flex items-center justify-center mb-5">3</div>
+          <h3 data-i18n="step3_title" class="font-serif font-bold text-xl text-espresso-900 mb-2">Hornea o microondas</h3>
+          <p data-i18n="step3_desc" class="text-sm text-espresso-700 leading-relaxed">Cocina 2 minutos a 800 W en microondas o 18–40 minutos al horno/airfryer a 180 °C. Si te sobra masa, cierra el tapón y guárdala en nevera.</p>
+        </div>
+      </div>
+
+      <!-- Cold Chain Notice -->
+      <div class="mt-8 bg-espresso-900 text-kraft-100 rounded-2xl p-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3 text-center sm:text-left">
+          <span class="text-2xl">❄️</span>
+          <p data-i18n="cold_notice" class="text-xs sm:text-sm">
+            <strong>Conservación en cadena de frío (0–4 °C):</strong> Masa fresca de 5ª gama sin conservantes artificiales. No congelar antes de cocer. Una vez abierto el tapón, mantener cerrado en nevera y consumir en un máximo de 48 h – 5 días.
+          </p>
+        </div>
+        <span class="shrink-0 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-malta-500 text-white">5ª Gama Fresca</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CALCULADORA INTERACTIVA DE RACIONES Y ENVASES -->
+  <section id="calculadora" class="py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span data-i18n="calc_eyebrow" class="text-xs font-extrabold uppercase tracking-widest text-salvia-600">Planificador inteligente · Formato 500 g</span>
+        <h2 data-i18n="calc_title" class="font-serif font-bold text-3xl sm:text-4xl text-espresso-900 mt-2">Calculadora de raciones y envases</h2>
+        <p data-i18n="calc_desc" class="text-espresso-700 mt-3">Calcula exactamente cuántos envases de 500 g necesitas según tus invitados, el coste por ración y cuánto bagazo de cerveza rescatas.</p>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex justify-center mb-8">
+        <div class="inline-flex bg-kraft-200 p-1.5 rounded-2xl border border-kraft-300 shadow-inner">
+          <button id="calc-tab-a" onclick="switchCalcMode('A')" data-i18n="calc_mode_a" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-espresso-900 text-kraft-50 shadow">
+            Modo A: Planifica tus postres
+          </button>
+          <button id="calc-tab-b" onclick="switchCalcMode('B')" data-i18n="calc_mode_b" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all text-espresso-800 hover:text-espresso-950">
+            Modo B: Tengo X envases
+          </button>
+        </div>
+      </div>
+
+      <!-- MODE A PANEL -->
+      <div id="calc-panel-a" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Controls -->
+        <div class="lg:col-span-7 bg-kraft-50 rounded-3xl p-6 sm:p-8 shadow-card border border-kraft-300/80 space-y-6">
+          <div class="flex items-center justify-between border-b border-kraft-200 pb-4">
+            <h3 data-i18n="calc_a_heading" class="font-serif font-bold text-xl text-espresso-900">¿Qué te apetece preparar?</h3>
+            <button onclick="resetCalcA()" data-i18n="calc_reset" class="text-xs font-bold text-malta-600 hover:underline">Reiniciar</button>
+          </div>
+
+          <!-- Item 1: Mug Cakes (125g) -->
+          <div class="p-4 rounded-2xl bg-kraft-100/80 border border-kraft-300/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xl">☕</span>
+                <span class="font-bold text-espresso-900">Mug Cakes (Microondas 2')</span>
+              </div>
+              <p data-i18n="calc_item_mug" class="text-xs text-espresso-700 mt-1">125 g por ración · Esponjoso e individual</p>
+            </div>
+            <div class="flex items-center gap-3 self-end sm:self-center">
+              <button onclick="updateQty('mug', -1)" class="w-10 h-10 rounded-xl bg-kraft-200 hover:bg-kraft-300 font-bold text-lg text-espresso-900 transition-colors" aria-label="Restar mug cake">−</button>
+              <span id="qty-mug" class="w-8 text-center font-serif font-extrabold text-2xl text-espresso-900">2</span>
+              <button onclick="updateQty('mug', 1)" class="w-10 h-10 rounded-xl bg-espresso-900 hover:bg-espresso-800 font-bold text-lg text-kraft-50 transition-colors" aria-label="Sumar mug cake">+</button>
+            </div>
+          </div>
+
+          <!-- Item 2: Magdalenas (50g) -->
+          <div class="p-4 rounded-2xl bg-kraft-100/80 border border-kraft-300/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🧁</span>
+                <span data-i18n="calc_item_muffin_title" class="font-bold text-espresso-900">Magdalenas rústicas</span>
+              </div>
+              <p data-i18n="calc_item_muffin" class="text-xs text-espresso-700 mt-1">50 g por unidad · Horno 180 °C (18–20 min)</p>
+            </div>
+            <div class="flex items-center gap-3 self-end sm:self-center">
+              <button onclick="updateQty('muffin', -1)" class="w-10 h-10 rounded-xl bg-kraft-200 hover:bg-kraft-300 font-bold text-lg text-espresso-900 transition-colors" aria-label="Restar magdalena">−</button>
+              <span id="qty-muffin" class="w-8 text-center font-serif font-extrabold text-2xl text-espresso-900">5</span>
+              <button onclick="updateQty('muffin', 1)" class="w-10 h-10 rounded-xl bg-espresso-900 hover:bg-espresso-800 font-bold text-lg text-kraft-50 transition-colors" aria-label="Sumar magdalena">+</button>
+            </div>
+          </div>
+
+          <!-- Item 3: Cake 14cm (500g) -->
+          <div class="p-4 rounded-2xl bg-kraft-100/80 border border-kraft-300/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🍰</span>
+                <span class="font-bold text-espresso-900">Cake familiar (Ø 14 cm)</span>
+              </div>
+              <p data-i18n="calc_item_cake" class="text-xs text-espresso-700 mt-1">500 g por molde · Horno 180 °C (35–40 min)</p>
+            </div>
+            <div class="flex items-center gap-3 self-end sm:self-center">
+              <button onclick="updateQty('cake', -1)" class="w-10 h-10 rounded-xl bg-kraft-200 hover:bg-kraft-300 font-bold text-lg text-espresso-900 transition-colors" aria-label="Restar cake">−</button>
+              <span id="qty-cake" class="w-8 text-center font-serif font-extrabold text-2xl text-espresso-900">0</span>
+              <button onclick="updateQty('cake', 1)" class="w-10 h-10 rounded-xl bg-espresso-900 hover:bg-espresso-800 font-bold text-lg text-kraft-50 transition-colors" aria-label="Sumar cake">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Results Card -->
+        <div class="lg:col-span-5 bg-espresso-900 text-kraft-50 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+          <div class="flex items-center justify-between">
+            <span data-i18n="calc_res_badge" class="text-xs font-extrabold uppercase tracking-widest text-malta-400">Resumen en tiempo real</span>
+            <span class="text-xs bg-espresso-800 px-3 py-1 rounded-full text-kraft-200">PVP ref. 5,49 €</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-espresso-800/90 p-4 rounded-2xl border border-kraft-300/10">
+              <div data-i18n="calc_res_pouches" class="text-xs text-kraft-300">Envases de 500 g</div>
+              <div id="res-pouches" class="font-serif font-extrabold text-3xl sm:text-4xl text-malta-400 mt-1">1</div>
+              <div id="res-grams" class="text-xs text-kraft-300 mt-1">500 g necesarios</div>
+            </div>
+            <div class="bg-espresso-800/90 p-4 rounded-2xl border border-kraft-300/10">
+              <div data-i18n="calc_res_cost" class="text-xs text-kraft-300">Coste por ración</div>
+              <div id="res-cost-portion" class="font-serif font-extrabold text-3xl sm:text-4xl text-white mt-1">0,78 €</div>
+              <div id="res-total-cost" class="text-xs text-kraft-300 mt-1">Total compra: 5,49 €</div>
+            </div>
+          </div>
+
+          <!-- Leftover / Conservation Indicator -->
+          <div id="res-leftover-box" class="bg-salvia-600/25 border border-salvia-500/40 rounded-2xl p-4 text-xs sm:text-sm text-kraft-100">
+            <!-- Rellenado por JS -->
+          </div>
+
+          <!-- Nutritional & Circular Impact Metrics -->
+          <div class="space-y-3 pt-2 border-t border-kraft-300/15">
+            <div class="flex justify-between text-sm">
+              <span data-i18n="calc_res_fiber" class="text-kraft-300">Fibra alimentaria total aportada:</span>
+              <span id="res-fiber" class="font-bold text-malta-400">73,5 g</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span data-i18n="calc_res_kcal" class="text-kraft-300">Energía total de tus postres:</span>
+              <span id="res-kcal" class="font-bold text-white">1.080 kcal</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span data-i18n="calc_res_bagazo" class="text-kraft-300">Bagazo húmedo de cerveza salvado:</span>
+              <span id="res-bagazo" class="font-bold text-salvia-500 bg-kraft-50 px-2.5 py-0.5 rounded-full">506 g</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE B PANEL (Hidden by default) -->
+      <div id="calc-panel-b" class="hidden max-w-4xl mx-auto bg-kraft-50 rounded-3xl p-6 sm:p-8 shadow-card border border-kraft-300/80 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-kraft-200 pb-5">
+          <div>
+            <h3 data-i18n="calc_b_heading" class="font-serif font-bold text-xl text-espresso-900">¿Cuántos envases BagaCake (500 g) tienes en tu nevera?</h3>
+            <p id="calc-b-total-text" class="text-sm text-espresso-700 mt-1">1 envase = 500 g de masa fresca · 506 g de bagazo húmedo rescatado</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="setPouchesB(1)" class="pouch-b-btn w-10 h-10 rounded-xl font-bold bg-espresso-900 text-white" data-val="1">1</button>
+            <button onclick="setPouchesB(2)" class="pouch-b-btn w-10 h-10 rounded-xl font-bold bg-kraft-200 text-espresso-900" data-val="2">2</button>
+            <button onclick="setPouchesB(3)" class="pouch-b-btn w-10 h-10 rounded-xl font-bold bg-kraft-200 text-espresso-900" data-val="3">3</button>
+            <button onclick="setPouchesB(4)" class="pouch-b-btn w-10 h-10 rounded-xl font-bold bg-kraft-200 text-espresso-900" data-val="4">4</button>
+            <button onclick="setPouchesB(6)" class="pouch-b-btn w-10 h-10 rounded-xl font-bold bg-kraft-200 text-espresso-900" data-val="6">6</button>
+          </div>
+        </div>
+
+        <div id="calc-b-combos" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Combinaciones generadas por JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. RECETAS EN 2 MINUTOS + TEMPORIZADOR INTEGRADO -->
+  <section id="recetas" class="py-16 sm:py-24 bg-kraft-200/60 border-y border-kraft-300/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span data-i18n="rec_eyebrow" class="text-xs font-extrabold uppercase tracking-widest text-malta-600">1 masa · 3 preparaciones · 0 complicaciones</span>
+        <h2 data-i18n="rec_title" class="font-serif font-bold text-3xl sm:text-4xl text-espresso-900 mt-2">Recetas listas en 2 minutos + Temporizador</h2>
+      </div>
+
+      <!-- Recipe Selector Tabs -->
+      <div class="flex flex-wrap justify-center gap-3 mb-8">
+        <button onclick="selectRecipe('mugcake')" id="rec-tab-mugcake" class="rec-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all bg-espresso-900 text-kraft-50 shadow-md">
+          ☕ Mug Cake 2' (125 g)
+        </button>
+        <button onclick="selectRecipe('magdalenas')" id="rec-tab-magdalenas" class="rec-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all bg-kraft-50 text-espresso-900 border border-kraft-300 hover:bg-kraft-100">
+          🧁 10 Magdalenas (50 g c/u)
+        </button>
+        <button onclick="selectRecipe('cake')" id="rec-tab-cake" class="rec-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all bg-kraft-50 text-espresso-900 border border-kraft-300 hover:bg-kraft-100">
+          🍰 Cake 14 cm (500 g)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        
+        <!-- Recipe Card Details (7 cols) -->
+        <div class="lg:col-span-7 bg-kraft-50 rounded-3xl p-6 sm:p-8 shadow-card border border-kraft-300/80 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span id="rec-badge" class="px-3.5 py-1 rounded-full bg-malta-500/15 text-malta-600 text-xs font-extrabold">Microondas 800 W · 90–120 seg</span>
+              <span id="rec-yield" class="text-xs font-bold text-espresso-700">1 ración = 125 g (270 kcal · 18,4 g fibra)</span>
+            </div>
+
+            <h3 id="rec-name" class="font-serif font-bold text-2xl sm:text-3xl text-espresso-900 mb-3">Mug Cake esponjoso de malta y vainilla</h3>
+            <p id="rec-intro" class="text-sm sm:text-base text-espresso-700 leading-relaxed mb-6">
+              La opción favorita del 49% de nuestros probadores: textura tierna, húmeda y sin sensación arenosa en apenas minuto y medio de microondas.
+            </p>
+
+            <h4 data-i18n="rec_steps_label" class="text-xs font-extrabold uppercase tracking-wider text-espresso-900 mb-3">Paso a paso:</h4>
+            <ol id="rec-steps" class="space-y-3 text-sm text-espresso-800">
+              <!-- Rellenado por JS -->
+            </ol>
+          </div>
+
+          <!-- Toppings saludables intercambiables -->
+          <div class="mt-8 pt-6 border-t border-kraft-200">
+            <div class="flex items-center justify-between mb-3">
+              <span data-i18n="rec_toppings_label" class="text-xs font-extrabold uppercase tracking-wider text-salvia-700">Toppings saludables recomendados (pulsa para añadir):</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button onclick="selectTopping(0)" id="top-btn-0" class="top-btn p-3 rounded-xl border-2 border-malta-500 bg-malta-500/10 text-left transition-all">
+                <div class="font-bold text-xs text-espresso-900">🍫 Choco negro 85%</div>
+                <div class="text-[11px] text-espresso-700 mt-0.5">1 onza fundida en el centro</div>
+              </button>
+              <button onclick="selectTopping(1)" id="top-btn-1" class="top-btn p-3 rounded-xl border border-kraft-300 bg-kraft-100 text-left hover:border-malta-500 transition-all">
+                <div class="font-bold text-xs text-espresso-900">🥜 Cacahuete & plátano</div>
+                <div class="text-[11px] text-espresso-700 mt-0.5">1 cdta crema 100% + rodajas</div>
+              </button>
+              <button onclick="selectTopping(2)" id="top-btn-2" class="top-btn p-3 rounded-xl border border-kraft-300 bg-kraft-100 text-left hover:border-malta-500 transition-all">
+                <div class="font-bold text-xs text-espresso-900">🫐 Frutos rojos & yogur</div>
+                <div class="text-[11px] text-espresso-700 mt-0.5">Arándanos + yogur vegetal</div>
+              </button>
+            </div>
+            <p id="topping-tip" class="mt-3 text-xs text-espresso-800 bg-kraft-200/70 p-3 rounded-xl">
+              💡 <strong>Consejo de chef:</strong> Coloca una onza de chocolate negro 85% en el centro de la masa cruda antes de cocer para conseguir un corazón fundido tipo coulant.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Kitchen Timer (5 cols) -->
+        <div class="lg:col-span-5 bg-espresso-900 text-kraft-50 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span data-i18n="timer_eyebrow" class="text-xs font-extrabold uppercase tracking-widest text-malta-400">Temporizador de cocina</span>
+              <span id="timer-status-pill" class="text-xs px-2.5 py-0.5 rounded-full bg-espresso-800 text-kraft-300">Listo</span>
+            </div>
+            <h3 data-i18n="timer_title" class="font-serif font-bold text-xl text-white">Controla tu cocción exacta</h3>
+          </div>
+
+          <!-- Digital Display -->
+          <div class="my-6 flex flex-col items-center justify-center">
+            <div id="timer-ring" class="w-48 h-48 rounded-full border-4 border-malta-500/40 bg-espresso-950/60 flex flex-col items-center justify-center relative shadow-inner">
+              <div id="timer-display" class="font-serif font-extrabold text-5xl tracking-tight text-white">02:00</div>
+              <div id="timer-preset-label" class="text-xs text-malta-400 font-semibold mt-1">Mug Cake · 800 W</div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="w-full bg-espresso-800 h-2.5 rounded-full overflow-hidden mt-6">
+              <div id="timer-progress" class="bg-malta-500 h-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Quick Presets -->
+          <div>
+            <div data-i18n="timer_presets_label" class="text-[11px] font-bold uppercase tracking-wider text-kraft-300 mb-2">Accesos rápidos:</div>
+            <div class="grid grid-cols-4 gap-2 mb-4">
+              <button onclick="setTimerPreset(90, 'Mug Cake suave · 90s')" class="py-2 rounded-xl bg-espresso-800 hover:bg-espresso-700 text-xs font-bold text-kraft-100 border border-kraft-300/15 transition-colors">90 s</button>
+              <button onclick="setTimerPreset(120, 'Mug Cake · 2:00 min')" class="py-2 rounded-xl bg-espresso-800 hover:bg-espresso-700 text-xs font-bold text-kraft-100 border border-kraft-300/15 transition-colors">2:00 m</button>
+              <button onclick="setTimerPreset(1080, 'Magdalenas · 18 min')" class="py-2 rounded-xl bg-espresso-800 hover:bg-espresso-700 text-xs font-bold text-kraft-100 border border-kraft-300/15 transition-colors">18 min</button>
+              <button onclick="setTimerPreset(2100, 'Cake 14 cm · 35 min')" class="py-2 rounded-xl bg-espresso-800 hover:bg-espresso-700 text-xs font-bold text-kraft-100 border border-kraft-300/15 transition-colors">35 min</button>
+            </div>
+
+            <!-- Play / Pause / Reset -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <button id="timer-start-btn" onclick="startTimer()" class="col-span-2 py-3.5 rounded-2xl bg-malta-500 hover:bg-malta-600 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                <span>▶</span>
+                <span data-i18n="timer_start">Iniciar cuenta atrás</span>
+              </button>
+              <button onclick="resetTimer()" data-i18n="timer_reset" class="py-3.5 rounded-2xl bg-espresso-800 hover:bg-espresso-700 text-kraft-200 font-bold text-sm transition-colors">
+                Reiniciar
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. TRAZABILIDAD DE CERVECERAS (SIMULADOR DE QR DE LOTE) -->
+  <section id="trazabilidad" class="py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span data-i18n="qr_eyebrow" class="text-xs font-extrabold uppercase tracking-widest text-salvia-600">Transparencia circular · Kilómetro 0</span>
+        <h2 data-i18n="qr_title" class="font-serif font-bold text-3xl sm:text-4xl text-espresso-900 mt-2">¿De qué cervecera viene tu BagaCake?</h2>
+        <p data-i18n="qr_desc" class="text-espresso-700 mt-3">Cada envase incluye un código QR de lote. Selecciona un código de ejemplo o introdúcelo para conocer la cervecera artesana catalana de origen.</p>
+      </div>
+
+      <!-- Lot Selector Buttons + Search Input -->
+      <div class="max-w-3xl mx-auto bg-kraft-50 p-5 sm:p-6 rounded-3xl shadow-card border border-kraft-300/80 mb-8">
+        <div class="flex flex-col sm:flex-row gap-3 mb-4">
+          <div class="relative flex-1">
+            <input id="lot-input" type="text" value="BC-REP-01" placeholder="Ej. BC-REP-01" class="w-full pl-4 pr-10 py-3 rounded-xl bg-kraft-100 border border-kraft-300 font-mono font-bold text-espresso-900 uppercase focus:outline-none focus:border-malta-500" />
+            <span class="absolute right-3 top-3 text-espresso-700">🔍</span>
+          </div>
+          <button onclick="lookupLotFromInput()" data-i18n="qr_search_btn" class="px-6 py-3 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-kraft-50 font-bold text-sm transition-colors">
+            Consultar lote
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span data-i18n="qr_examples" class="text-xs font-bold text-espresso-700 mr-1">Lotes activos:</span>
+          <button onclick="selectLot('BC-REP-01')" class="lot-chip px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-malta-500 text-white transition-all" data-lot="BC-REP-01">BC-REP-01 (Reptilian)</button>
+          <button onclick="selectLot('BC-B08-02')" class="lot-chip px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-kraft-200 text-espresso-900 hover:bg-kraft-300 transition-all" data-lot="BC-B08-02">BC-B08-02 (Birra 08)</button>
+          <button onclick="selectLot('BC-CLA-03')" class="lot-chip px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-kraft-200 text-espresso-900 hover:bg-kraft-300 transition-all" data-lot="BC-CLA-03">BC-CLA-03 (Les Clandestines)</button>
+          <button onclick="selectLot('BC-MOS-04')" class="lot-chip px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-kraft-200 text-espresso-900 hover:bg-kraft-300 transition-all" data-lot="BC-MOS-04">BC-MOS-04 (Moska)</button>
+          <button onclick="selectLot('BC-CAC-05')" class="lot-chip px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-kraft-200 text-espresso-900 hover:bg-kraft-300 transition-all" data-lot="BC-CAC-05">BC-CAC-05 (CAC)</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Brewery Traceability Card -->
+      <div id="brewery-card" class="max-w-5xl mx-auto bg-kraft-50 rounded-3xl p-6 sm:p-8 shadow-card border border-kraft-300/80">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. INFORMACIÓN NUTRICIONAL E INGREDIENTES TRANSPARENTES -->
+  <section id="nutricion" class="py-16 sm:py-24 bg-kraft-200/60 border-y border-kraft-300/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span data-i18n="nutri_eyebrow" class="text-xs font-extrabold uppercase tracking-widest text-malta-600">Etiqueta limpia y honesta</span>
+        <h2 data-i18n="nutri_title" class="font-serif font-bold text-3xl sm:text-4xl text-espresso-900 mt-2">Nutrición e ingredientes al descubierto</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Nutritional Table (5 cols) -->
+        <div class="lg:col-span-5 bg-kraft-50 rounded-3xl p-6 sm:p-7 shadow-card border border-kraft-300/80">
+          <div class="flex items-center justify-between gap-2 pb-4 border-b-2 border-espresso-900">
+            <h3 data-i18n="nutri_table_title" class="font-serif font-bold text-xl text-espresso-900">Información Nutricional</h3>
+            <div class="inline-flex rounded-xl bg-kraft-200 p-1">
+              <button id="nutri-btn-100" onclick="setNutriMode('100')" class="px-3 py-1 rounded-lg text-xs font-bold bg-espresso-900 text-white">100 g</button>
+              <button id="nutri-btn-125" onclick="setNutriMode('125')" class="px-3 py-1 rounded-lg text-xs font-bold text-espresso-900">1 Mug Cake (125g)</button>
+            </div>
+          </div>
+
+          <table class="w-full text-sm mt-3">
+            <tbody class="divide-y divide-kraft-200">
+              <tr>
+                <td data-i18n="n_energy" class="py-2.5 font-bold text-espresso-900">Valor energético</td>
+                <td id="n-val-energy" class="py-2.5 text-right font-extrabold text-espresso-900">903 kJ / 216 kcal</td>
+              </tr>
+              <tr>
+                <td data-i18n="n_fat" class="py-2.5 font-semibold text-espresso-800">Grasas</td>
+                <td id="n-val-fat" class="py-2.5 text-right font-bold">9,9 g</td>
+              </tr>
+              <tr>
+                <td data-i18n="n_sat" class="py-2 pl-4 text-xs text-espresso-700">de las cuales saturadas</td>
+                <td id="n-val-sat" class="py-2 text-right text-xs font-semibold text-espresso-700">1,2 g</td>
+              </tr>
+              <tr>
+                <td data-i18n="n_carbs" class="py-2.5 font-semibold text-espresso-800">Hidratos de carbono</td>
+                <td id="n-val-carbs" class="py-2.5 text-right font-bold">41,9 g</td>
+              </tr>
+              <tr>
+                <td data-i18n="n_sugars" class="py-2 pl-4 text-xs text-espresso-700">de los cuales azúcares (naturales)</td>
+                <td id="n-val-sugars" class="py-2 text-right text-xs font-semibold text-espresso-700">2,1 g</td>
+              </tr>
+              <tr>
+                <td data-i18n="n_polyols" class="py-2 pl-4 text-xs text-espresso-700">de los cuales polialcoholes (eritritol)</td>
+                <td id="n-val-polyols" class="py-2 text-right text-xs font-semibold text-espresso-700">9,0 g</td>
+              </tr>
+              <tr class="bg-salvia-600/15">
+                <td data-i18n="n_fiber" class="py-3 px-2 font-extrabold text-salvia-700 rounded-l-lg">Fibra alimentaria</td>
+                <td id="n-val-fiber" class="py-3 px-2 text-right font-extrabold text-salvia-700 rounded-r-lg">14,7 g</td>
+              </tr>
+              <tr>
+                <td data-i18n="n_protein" class="py-2.5 font-semibold text-espresso-800">Proteínas</td>
+                <td id="n-val-protein" class="py-2.5 text-right font-bold">6,1 g</td>
+              </tr>
+              <tr>
+                <td data-i18n="n_salt" class="py-2.5 font-semibold text-espresso-800">Sal</td>
+                <td id="n-val-salt" class="py-2.5 text-right font-bold">1,1 g</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p data-i18n="nutri_claim_note" class="mt-4 text-[11px] text-espresso-700 leading-relaxed">
+            * Declaración nutricional «Alto contenido en fibra» conforme al Reglamento (CE) 1924/2006 (≥ 6 g/100 g). Sin azúcares añadidos.
+          </p>
+        </div>
+
+        <!-- Interactive Ingredients Breakdown (7 cols) -->
+        <div class="lg:col-span-7 bg-kraft-50 rounded-3xl p-6 sm:p-7 shadow-card border border-kraft-300/80">
+          <h3 data-i18n="ing_title" class="font-serif font-bold text-xl text-espresso-900 mb-2">100% Fórmula Transparente</h3>
+          <p data-i18n="ing_subtitle" class="text-xs sm:text-sm text-espresso-700 mb-5">Pulsa sobre cada ingrediente para descubrir su porcentaje exacto y su función tecnológica en la masa.</p>
+
+          <div id="ingredients-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+
+          <div id="ingredient-detail-box" class="mt-5 p-4 rounded-2xl bg-espresso-900 text-kraft-100 text-xs sm:text-sm">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="mt-4 flex items-center gap-2 text-xs text-espresso-800 bg-kraft-200/80 p-3 rounded-xl">
+            <span>⚠️</span>
+            <span data-i18n="allergen_notice"><strong>Alérgenos:</strong> Contiene gluten (cebada, avena y posible presencia de trigo según receta cervecera). 100% libre de lactosa y huevo.</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. DÓNDE ENCONTRARLO Y CONTACTO / B2B -->
+  <section id="donde" class="py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span data-i18n="where_eyebrow" class="text-xs font-extrabold uppercase tracking-widest text-salvia-600">Despliegue en Cataluña</span>
+        <h2 data-i18n="where_title" class="font-serif font-bold text-3xl sm:text-4xl text-espresso-900 mt-2">Dónde encontrar BagaCake</h2>
+        <p data-i18n="where_desc" class="text-espresso-700 mt-3">Búscanos en la sección de frescos refrigerados (0–4 °C) junto a postres saludables y productos vegetales.</p>
+      </div>
+
+      <!-- Channel Filters -->
+      <div class="flex flex-wrap justify-center gap-2.5 mb-8">
+        <button onclick="filterStores('all')" class="store-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-espresso-900 text-white" data-filter="all" data-i18n="filter_all">Todos los canales</button>
+        <button onclick="filterStores('super')" class="store-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-kraft-200 text-espresso-900 hover:bg-kraft-300" data-filter="super" data-i18n="filter_super">Supermercados (Refrigerados)</button>
+        <button onclick="filterStores('eco')" class="store-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-kraft-200 text-espresso-900 hover:bg-kraft-300" data-filter="eco" data-i18n="filter_eco">Tiendas Eco y Km 0</button>
+        <button onclick="filterStores('beer')" class="store-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-kraft-200 text-espresso-900 hover:bg-kraft-300" data-filter="beer" data-i18n="filter_beer">Taprooms Cerveceros</button>
+      </div>
+
+      <!-- Store Cards Grid -->
+      <div id="stores-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-16">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Newsletter & B2B Contact Card -->
+      <div class="bg-espresso-900 text-kraft-50 rounded-3xl p-7 sm:p-10 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 space-y-3">
+          <span class="inline-block px-3 py-1 rounded-full bg-malta-500/20 text-malta-400 text-xs font-extrabold uppercase tracking-wider">Comunidad & Canal B2B</span>
+          <h3 data-i18n="cta_box_title" class="font-serif font-bold text-2xl sm:text-3xl text-white">¿Tienes una cervecera, tienda eco o cafetería?</h3>
+          <p data-i18n="cta_box_desc" class="text-sm text-kraft-200 leading-relaxed">
+            Únete a nuestra red de economía circular en Cataluña o recibe avisos de nuevos sabores (próximamente: Cacao & Avellana) y puntos de venta cercanos.
+          </p>
+        </div>
+
+        <form onsubmit="handleContactSubmit(event)" class="lg:col-span-6 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="text" id="contact-name" required placeholder="Tu nombre o empresa" class="w-full px-4 py-3 rounded-xl bg-espresso-800 border border-kraft-300/20 text-sm text-white placeholder-kraft-400 focus:outline-none focus:border-malta-400" />
+            <input type="email" id="contact-email" required placeholder="tu@email.com" class="w-full px-4 py-3 rounded-xl bg-espresso-800 border border-kraft-300/20 text-sm text-white placeholder-kraft-400 focus:outline-none focus:border-malta-400" />
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <select id="contact-type" class="flex-1 px-4 py-3 rounded-xl bg-espresso-800 border border-kraft-300/20 text-sm text-kraft-100 focus:outline-none focus:border-malta-400">
+              <option value="consumer">Soy consumidor/a (avisadme de nuevos puntos de venta)</option>
+              <option value="brewery">Soy cervecera artesana (colaborar con bagazo)</option>
+              <option value="retail">Soy tienda / cafetería / obrador (distribución B2B)</option>
+            </select>
+            <button type="submit" data-i18n="cta_submit" class="px-6 py-3 rounded-xl bg-malta-500 hover:bg-malta-600 text-white font-bold text-sm shadow transition-all shrink-0">
+              Enviar solicitud
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-espresso-950 text-kraft-300 py-12 border-t border-espresso-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-malta-500 baga-badge-shape flex items-center justify-center text-espresso-950 font-serif font-extrabold">b</div>
+        <div>
+          <div class="font-serif font-extrabold text-xl text-white">bagacake</div>
+          <div class="text-xs text-kraft-400">Bagacake, S.L. · L'Hospitalet de Llobregat (Barcelona)</div>
+        </div>
+      </div>
+
+      <div class="text-xs text-center md:text-right space-y-1">
+        <p data-i18n="footer_circular">Elaborado con un 22% de bagazo de cerveza recuperado en Cataluña.</p>
+        <p class="text-kraft-400">bagacake@gmail.com · @bagacake · RGSEAA 20.000000/B</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT INTERACTIVITY & TRANSLATIONS -->
+  <script>
+    // ==========================================
+    // 1. DICCIONARIO BILINGÜE (ESPAÑOL / CATALÀ)
+    // ==========================================
+    let currentLang = 'es';
+
+    const i18n = {
+      es: {
+        nav_how: "Cómo funciona",
+        nav_calc: "Calculadora 500g",
+        nav_recipes: "Recetas 2'",
+        nav_trace: "Trazabilidad QR",
+        nav_nutri: "Nutrición",
+        nav_where: "Dónde encontrarlo",
+        nav_cta: "Calcular raciones",
+        hero_pill: "5ª Gama Refrigerada · 22% Bagazo de Cerveza Recuperado",
+        hero_title: "La cerveza que no podrás parar de comer.",
+        hero_subtitle: "Masa fresca lista para hornear o cocinar en microondas. <strong class='text-espresso-900'>Sin pesar · Sin mezclar · Sin ensuciar.</strong> Todo el sabor artesanal del cereal malteado en un postre esponjoso, alto en fibra y sin azúcares añadidos.",
+        hero_btn_recipes: "Ver recetas en 2 min",
+        hero_btn_qr: "Escanear lote cervecero",
+        kpi_1: "En microondas (800W)",
+        kpi_2: "Fibra por 100 g",
+        kpi_3: "Envase, 3 recetas",
+        seal_fiber_1: "ALTO EN",
+        seal_fiber_2: "FIBRA",
+        seal_vegan: "VEGANO",
+        pouch_slogan: "LA CERVEZA QUE NO PODRÁS PARAR DE COMER",
+        pouch_sub: "SIN PESAR · SIN MEZCLAR · SIN ENSUCIAR",
+        pouch_3recipes: "1 MASA · 3 RECETAS",
+        pouch_muffins: "MAGDALENAS",
+        pouch_fridge: "Conservar en nevera 0–4 °C",
+        pouch_raw: "Producto crudo: cocinar antes de consumir",
+        how_eyebrow: "Listo en 3 gestos",
+        how_title: "De la nevera a tu taza en 2 minutos",
+        how_desc: "Gracias a nuestro gasificante térmico retardado (se activa solo al superar los 60 °C), la masa se mantiene fresca y fluida en tu nevera.",
+        step1_title: "Abre el tapón",
+        step1_desc: "Agita suavemente el Doypack Mono-PE reciclable y desenrosca su boquilla dosificadora. Sin bolsas que se rompen ni harina por la encimera.",
+        step2_title: "Vierte en el molde o taza",
+        step2_desc: "Dosifica la cantidad justa: 125 g en una taza para mug cake, 50 g en cápsulas de magdalena o los 500 g enteros en un molde de 14 cm.",
+        step3_title: "Hornea o microondas",
+        step3_desc: "Cocina 2 minutos a 800 W en microondas o 18–40 minutos al horno/airfryer a 180 °C. Si te sobra masa, cierra el tapón y guárdala en nevera.",
+        cold_notice: "<strong>Conservación en cadena de frío (0–4 °C):</strong> Masa fresca de 5ª gama sin conservantes artificiales. No congelar antes de cocer. Una vez abierto el tapón, mantener cerrado en nevera y consumir en un máximo de 48 h – 5 días.",
+        calc_eyebrow: "Planificador inteligente · Formato 500 g",
+        calc_title: "Calculadora de raciones y envases",
+        calc_desc: "Calcula exactamente cuántos envases de 500 g necesitas según tus invitados, el coste por ración y cuánto bagazo de cerveza rescatas.",
+        calc_mode_a: "Modo A: Planifica tus postres",
+        calc_mode_b: "Modo B: Tengo X envases",
+        calc_a_heading: "¿Qué te apetece preparar?",
+        calc_reset: "Reiniciar",
+        calc_item_mug: "125 g por ración · Esponjoso e individual",
+        calc_item_muffin_title: "Magdalenas rústicas",
+        calc_item_muffin: "50 g por unidad · Horno 180 °C (18–20 min)",
+        calc_item_cake: "500 g por molde · Horno 180 °C (35–40 min)",
+        calc_res_badge: "Resumen en tiempo real",
+        calc_res_pouches: "Envases de 500 g",
+        calc_res_cost: "Coste por ración",
+        calc_res_fiber: "Fibra alimentaria total aportada:",
+        calc_res_kcal: "Energía total de tus postres:",
+        calc_res_bagazo: "Bagazo húmedo de cerveza salvado:",
+        calc_b_heading: "¿Cuántos envases BagaCake (500 g) tienes en tu nevera?",
+        rec_eyebrow: "1 masa · 3 preparaciones · 0 complicaciones",
+        rec_title: "Recetas listas en 2 minutos + Temporizador",
+        rec_steps_label: "Paso a paso:",
+        rec_toppings_label: "Toppings saludables recomendados (pulsa para añadir):",
+        timer_eyebrow: "Temporizador de cocina",
+        timer_title: "Controla tu cocción exacta",
+        timer_presets_label: "Accesos rápidos:",
+        timer_start: "Iniciar cuenta atrás",
+        timer_reset: "Reiniciar",
+        qr_eyebrow: "Transparencia circular · Kilómetro 0",
+        qr_title: "¿De qué cervecera viene tu BagaCake?",
+        qr_desc: "Cada envase incluye un código QR de lote. Selecciona un código de ejemplo o introdúcelo para conocer la cervecera artesana catalana de origen.",
+        qr_search_btn: "Consultar lote",
+        qr_examples: "Lotes activos:",
+        nutri_eyebrow: "Etiqueta limpia y honesta",
+        nutri_title: "Nutrición e ingredientes al descubierto",
+        nutri_table_title: "Información Nutricional",
+        n_energy: "Valor energético",
+        n_fat: "Grasas",
+        n_sat: "de las cuales saturadas",
+        n_carbs: "Hidratos de carbono",
+        n_sugars: "de los cuales azúcares (naturales)",
+        n_polyols: "de los cuales polialcoholes (eritritol)",
+        n_fiber: "Fibra alimentaria",
+        n_protein: "Proteínas",
+        n_salt: "Sal",
+        nutri_claim_note: "* Declaración nutricional «Alto contenido en fibra» conforme al Reglamento (CE) 1924/2006 (≥ 6 g/100 g). Sin azúcares añadidos.",
+        ing_title: "100% Fórmula Transparente",
+        ing_subtitle: "Pulsa sobre cada ingrediente para descubrir su porcentaje exacto y su función tecnológica en la masa.",
+        allergen_notice: "<strong>Alérgenos:</strong> Contiene gluten (cebada, avena y posible presencia de trigo según receta cervecera). 100% libre de lactosa y huevo.",
+        where_eyebrow: "Despliegue en Cataluña",
+        where_title: "Dónde encontrar BagaCake",
+        where_desc: "Búscanos en la sección de frescos refrigerados (0–4 °C) junto a postres saludables y productos vegetales.",
+        filter_all: "Todos los canales",
+        filter_super: "Supermercados (Refrigerados)",
+        filter_eco: "Tiendas Eco y Km 0",
+        filter_beer: "Taprooms Cerveceros",
+        cta_box_title: "¿Tienes una cervecera, tienda eco o cafetería?",
+        cta_box_desc: "Únete a nuestra red de economía circular en Cataluña o recibe avisos de nuevos sabores (próximamente: Cacao & Avellana) y puntos de venta cercanos.",
+        cta_submit: "Enviar solicitud",
+        footer_circular: "Elaborado con un 22% de bagazo de cerveza recuperado en Cataluña."
+      },
+      ca: {
+        nav_how: "Com funciona",
+        nav_calc: "Calculadora 500g",
+        nav_recipes: "Receptes 2'",
+        nav_trace: "Traçabilitat QR",
+        nav_nutri: "Nutrició",
+        nav_where: "On trobar-lo",
+        nav_cta: "Calcular racions",
+        hero_pill: "5a Gama Refrigerada · 22% Bagàs de Cervesa Recuperat",
+        hero_title: "La cervesa que no podràs parar de menjar.",
+        hero_subtitle: "Massa fresca llesta per coure al forn o al microones. <strong class='text-espresso-900'>Sense pesar · Sense barrejar · Sense embrutar.</strong> Tot el sabor artesanal del cereal maltejat en un postre esponjós, alt en fibra i sense sucres afegits.",
+        hero_btn_recipes: "Veure receptes en 2 min",
+        hero_btn_qr: "Escanejar lot cerveser",
+        kpi_1: "Al microones (800W)",
+        kpi_2: "Fibra per 100 g",
+        kpi_3: "Envàs, 3 receptes",
+        seal_fiber_1: "ALT EN",
+        seal_fiber_2: "FIBRA",
+        seal_vegan: "VEGÀ",
+        pouch_slogan: "LA CERVESA QUE NO PODRÀS PARAR DE MENJAR",
+        pouch_sub: "SENSE PESAR · SENSE BARREJAR · SENSE EMBRUTAR",
+        pouch_3recipes: "1 MASSA · 3 RECEPTES",
+        pouch_muffins: "MAGDALENES",
+        pouch_fridge: "Conservar en nevera 0–4 °C",
+        pouch_raw: "Producte cru: cal coure'l abans de consumir-lo",
+        how_eyebrow: "Llest en 3 gestos",
+        how_title: "De la nevera a la tassa en 2 minuts",
+        how_desc: "Gràcies al nostre gasificant tèrmic retardat (s'activa només en superar els 60 °C), la massa es manté fresca i fluida a la teva nevera.",
+        step1_title: "Obre el tap",
+        step1_desc: "Agita suaument el Doypack Mono-PE reciclable i desenrosca el seu broquet dosificador. Sense bosses que es trenquen ni farina pel marbre.",
+        step2_title: "Aboca al motlle o a la tassa",
+        step2_desc: "Dosifica la quantitat justa: 125 g en una tassa per a mug cake, 50 g en càpsules de magdalena o els 500 g sencers en un motlle de 14 cm.",
+        step3_title: "Cou al forn o microones",
+        step3_desc: "Cou 2 minuts a 800 W al microones o 18–40 minuts al forn/airfryer a 180 °C. Si et sobra massa, tanca el tap i guarda-la a la nevera.",
+        cold_notice: "<strong>Conservació en cadena de fred (0–4 °C):</strong> Massa fresca de 5a gama sense conservants artificials. No congelar abans de coure. Un cop obert el tap, mantenir tancat a la nevera i consumir en un màxim de 48 h – 5 dies.",
+        calc_eyebrow: "Planificador intel·ligent · Format 500 g",
+        calc_title: "Calculadora de racions i envasos",
+        calc_desc: "Calcula exactament quants envasos de 500 g necessites segons els teus convidats, el cost per ració i quant bagàs de cervesa rescates.",
+        calc_mode_a: "Mode A: Planifica els postres",
+        calc_mode_b: "Mode B: Tinc X envasos",
+        calc_a_heading: "Què et ve de gust preparar?",
+        calc_reset: "Reiniciar",
+        calc_item_mug: "125 g per ració · Esponjós i individual",
+        calc_item_muffin_title: "Magdalenes rústiques",
+        calc_item_muffin: "50 g per unitat · Forn 180 °C (18–20 min)",
+        calc_item_cake: "500 g per motlle · Forn 180 °C (35–40 min)",
+        calc_res_badge: "Resum en temps real",
+        calc_res_pouches: "Envasos de 500 g",
+        calc_res_cost: "Cost per ració",
+        calc_res_fiber: "Fibra alimentària total aportada:",
+        calc_res_kcal: "Energia total dels teus postres:",
+        calc_res_bagazo: "Bagàs humit de cervesa salvat:",
+        calc_b_heading: "Quants envasos BagaCake (500 g) tens a la nevera?",
+        rec_eyebrow: "1 massa · 3 elaboracions · 0 complicacions",
+        rec_title: "Receptes llestes en 2 minuts + Temporitzador",
+        rec_steps_label: "Pas a pas:",
+        rec_toppings_label: "Toppings saludables recomanats (prem per afegir):",
+        timer_eyebrow: "Temporitzador de cuina",
+        timer_title: "Controla la cocció exacta",
+        timer_presets_label: "Accessos ràpids:",
+        timer_start: "Iniciar compte enrere",
+        timer_reset: "Reiniciar",
+        qr_eyebrow: "Transparència circular · Kilòmetre 0",
+        qr_title: "De quina cervesera ve el teu BagaCake?",
+        qr_desc: "Cada envàs inclou un codi QR de lot. Selecciona un codi d'exemple o introdueix-lo per conèixer la cervesera artesana catalana d'origen.",
+        qr_search_btn: "Consultar lot",
+        qr_examples: "Lots actius:",
+        nutri_eyebrow: "Etiqueta neta i honesta",
+        nutri_title: "Nutrició i ingredients al descobert",
+        nutri_table_title: "Informació Nutricional",
+        n_energy: "Valor energètic",
+        n_fat: "Greixos",
+        n_sat: "dels quals saturats",
+        n_carbs: "Hidrats de carboni",
+        n_sugars: "dels quals sucres (naturals)",
+        n_polyols: "dels quals polialcohols (eritritol)",
+        n_fiber: "Fibra alimentària",
+        n_protein: "Proteïnes",
+        n_salt: "Sal",
+        nutri_claim_note: "* Declaració nutricional «Alt contingut en fibra» conforme al Reglament (CE) 1924/2006 (≥ 6 g/100 g). Sense sucres afegits.",
+        ing_title: "100% Fórmula Transparent",
+        ing_subtitle: "Prem sobre cada ingredient per descobrir el seu percentatge exacte i la seva funció tecnològica a la massa.",
+        allergen_notice: "<strong>Al·lèrgens:</strong> Conté gluten (ordi, civada i possible presència de blat segons recepta cervesera). 100% lliure de lactosa i ou.",
+        where_eyebrow: "Desplegament a Catalunya",
+        where_title: "On trobar BagaCake",
+        where_desc: "Busca'ns a la secció de frescos refrigerats (0–4 °C) al costat de postres saludables i productes vegetals.",
+        filter_all: "Tots els canals",
+        filter_super: "Supermercats (Refrigerats)",
+        filter_eco: "Botigues Eco i Km 0",
+        filter_beer: "Taprooms Cervesers",
+        cta_box_title: "Tens una cervesera, botiga eco o cafeteria?",
+        cta_box_desc: "Uneix-te a la nostra xarxa d'economia circular a Catalunya o rep avisos de nous sabors (pròximament: Cacau & Avellana) i punts de venda propers.",
+        cta_submit: "Enviar sol·licitud",
+        footer_circular: "Elaborat amb un 22% de bagàs de cervesa recuperat a Catalunya."
+      }
+    };
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      // Toggle button visual state
+      const btnEs = document.getElementById('lang-es');
+      const btnCa = document.getElementById('lang-ca');
+      if (lang === 'es') {
+        btnEs.className = "px-3 py-1 rounded-full text-xs font-bold transition-all bg-espresso-900 text-kraft-50 shadow-sm";
+        btnCa.className = "px-3 py-1 rounded-full text-xs font-bold transition-all text-espresso-800 hover:text-espresso-950";
+      } else {
+        btnCa.className = "px-3 py-1 rounded-full text-xs font-bold transition-all bg-espresso-900 text-kraft-50 shadow-sm";
+        btnEs.className = "px-3 py-1 rounded-full text-xs font-bold transition-all text-espresso-800 hover:text-espresso-950";
+      }
+
+      // Translate static nodes
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) {
+          el.innerHTML = i18n[lang][key];
+        }
+      });
+
+      // Re-render dynamic widgets
+      recalcModeA();
+      renderModeB();
+      selectRecipe(currentRecipeKey);
+      selectLot(currentLotCode);
+      renderIngredients();
+      renderStores(currentStoreFilter);
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // ==========================================
+    // 2. TOAST NOTIFICATION HELPER
+    // ==========================================
+    function showToast(title, message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderColor = type === 'success' ? 'border-salvia-500' : 'border-malta-500';
+      toast.className = `pointer-events-auto bg-espresso-900 text-kraft-50 border-l-4 ${borderColor} rounded-2xl p-4 shadow-2xl transform transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `
+        <div class="font-bold text-sm text-white">${title}</div>
+        <div class="text-xs text-kraft-200 mt-1">${message}</div>
+      `;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 4500);
+    }
+
+    // ==========================================
+    // 3. CALCULADORA DE RACIONES Y ENVASES (500 g)
+    // ==========================================
+    const qtyState = { mug: 2, muffin: 5, cake: 0 };
+    let pouchesB = 1;
+
+    function switchCalcMode(mode) {
+      const panelA = document.getElementById('calc-panel-a');
+      const panelB = document.getElementById('calc-panel-b');
+      const tabA = document.getElementById('calc-tab-a');
+      const tabB = document.getElementById('calc-tab-b');
+
+      if (mode === 'A') {
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+        tabA.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-espresso-900 text-kraft-50 shadow";
+        tabB.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition-all text-espresso-800 hover:text-espresso-950";
+      } else {
+        panelA.classList.add('hidden');
+        panelB.classList.remove('hidden');
+        tabB.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-espresso-900 text-kraft-50 shadow";
+        tabA.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition-all text-espresso-800 hover:text-espresso-950";
+        renderModeB();
+      }
+    }
+
+    function updateQty(type, delta) {
+      qtyState[type] = Math.max(0, Math.min(30, qtyState[type] + delta));
+      document.getElementById(`qty-${type}`).textContent = qtyState[type];
+      recalcModeA();
+    }
+
+    function resetCalcA() {
+      qtyState.mug = 0;
+      qtyState.muffin = 0;
+      qtyState.cake = 0;
+      document.getElementById('qty-mug').textContent = '0';
+      document.getElementById('qty-muffin').textContent = '0';
+      document.getElementById('qty-cake').textContent = '0';
+      recalcModeA();
+    }
+
+    function recalcModeA() {
+      const totalGrams = qtyState.mug * 125 + qtyState.muffin * 50 + qtyState.cake * 500;
+      const totalPortions = qtyState.mug + qtyState.muffin + qtyState.cake;
+      const pouchesNeeded = totalGrams === 0 ? 0 : Math.ceil(totalGrams / 500);
+      const totalBoughtGrams = pouchesNeeded * 500;
+      const leftoverGrams = totalBoughtGrams - totalGrams;
+
+      const pvp = 5.49;
+      const totalCost = pouchesNeeded * pvp;
+      const costPerPortion = totalPortions > 0 ? (totalCost / totalPortions) : 0;
+
+      // Nutrición y bagazo rescatado (14.7g fibra/100g, 216 kcal/100g, 506g bagazo húmedo/envase 500g)
+      const fiberGrams = (totalGrams * 0.147).toFixed(1);
+      const kcalTotal = Math.round(totalGrams * 2.16);
+      const bagazoSaved = Math.round(pouchesNeeded * 506);
+
+      document.getElementById('res-pouches').textContent = pouchesNeeded;
+      document.getElementById('res-grams').textContent = currentLang === 'es'
+        ? `${totalGrams} g de masa necesarios`
+        : `${totalGrams} g de massa necessaris`;
+
+      document.getElementById('res-cost-portion').textContent = `${costPerPortion.toFixed(2).replace('.', ',')} €`;
+      document.getElementById('res-total-cost').textContent = currentLang === 'es'
+        ? `Total compra: ${totalCost.toFixed(2).replace('.', ',')} €`
+        : `Total compra: ${totalCost.toFixed(2).replace('.', ',')} €`;
+
+      document.getElementById('res-fiber').textContent = `${fiberGrams.replace('.', ',')} g`;
+      document.getElementById('res-kcal').textContent = `${kcalTotal.toLocaleString('es-ES')} kcal`;
+      document.getElementById('res-bagazo').textContent = `${bagazoSaved.toLocaleString('es-ES')} g`;
+
+      const leftoverBox = document.getElementById('res-leftover-box');
+      if (totalGrams === 0) {
+        leftoverBox.innerHTML = currentLang === 'es'
+          ? `👆 <strong>Añade al menos un postre</strong> a la izquierda para calcular los envases necesarios.`
+          : `👆 <strong>Afegeix almenys un postre</strong> a l'esquerra per calcular els envasos necessaris.`;
+      } else if (leftoverGrams === 0) {
+        leftoverBox.innerHTML = currentLang === 'es'
+          ? `✅ <strong>¡Aprovechamiento exacto!</strong> Usas los ${totalBoughtGrams} g completos sin que sobre nada en el envase.`
+          : `✅ <strong>Aprofitament exacte!</strong> Fas servir els ${totalBoughtGrams} g sencers sense que sobri res a l'envàs.`;
+      } else {
+        const extraMugs = Math.floor(leftoverGrams / 125);
+        const extraMuffins = Math.floor(leftoverGrams / 50);
+        leftoverBox.innerHTML = currentLang === 'es'
+          ? `❄️ <strong>Te sobrarán ${leftoverGrams} g de masa fresca</strong> (equivale a ${extraMugs > 0 ? extraMugs + ' mug cake o ' : ''}${extraMuffins} magdalenas). Cierra el tapón y guárdala en nevera (0–4 °C) hasta 48 h – 5 días.`
+          : `❄️ <strong>Et sobraran ${leftoverGrams} g de massa fresca</strong> (equival a ${extraMugs > 0 ? extraMugs + ' mug cake o ' : ''}${extraMuffins} magdalenes). Tanca el tap i guarda-la a la nevera (0–4 °C) fins a 48 h – 5 dies.`;
+      }
+    }
+
+    function setPouchesB(count) {
+      pouchesB = count;
+      document.querySelectorAll('.pouch-b-btn').forEach(btn => {
+        if (parseInt(btn.dataset.val, 10) === count) {
+          btn.className = "pouch-b-btn w-10 h-10 rounded-xl font-bold bg-espresso-900 text-white shadow";
+        } else {
+          btn.className = "pouch-b-btn w-10 h-10 rounded-xl font-bold bg-kraft-200 text-espresso-900 hover:bg-kraft-300";
+        }
+      });
+      renderModeB();
+    }
+
+    function renderModeB() {
+      const g = pouchesB * 500;
+      const bagazo = pouchesB * 506;
+      document.getElementById('calc-b-total-text').textContent = currentLang === 'es'
+        ? `${pouchesB} envase(s) = ${g.toLocaleString('es-ES')} g de masa fresca · ${bagazo.toLocaleString('es-ES')} g de bagazo húmedo rescatado`
+        : `${pouchesB} envàs(os) = ${g.toLocaleString('es-ES')} g de massa fresca · ${bagazo.toLocaleString('es-ES')} g de bagàs humit rescatat`;
+
+      const combosEs = [
+        { icon: '☕', title: `${pouchesB * 4} Mug Cakes individuales`, sub: `125 g por taza · 2 min en microondas (800 W)` },
+        { icon: '🧁', title: `${pouchesB * 10} Magdalenas rústicas`, sub: `50 g por cápsula · 18–20 min al horno (180 °C)` },
+        { icon: '🍰', title: `${pouchesB} Cake(s) familiar(es) de 14 cm`, sub: `500 g por molde · 35–40 min al horno (180 °C)` },
+        { icon: '🎉', title: `Mix fiesta: ${pouchesB * 2} Mug Cakes + ${pouchesB * 5} Magdalenas`, sub: `Combina microondas rápido hoy y horno mañana` }
+      ];
+      const combosCa = [
+        { icon: '☕', title: `${pouchesB * 4} Mug Cakes individuals`, sub: `125 g per tassa · 2 min al microones (800 W)` },
+        { icon: '🧁', title: `${pouchesB * 10} Magdalenes rústiques`, sub: `50 g per càpsula · 18–20 min al forn (180 °C)` },
+        { icon: '🍰', title: `${pouchesB} Cake(s) familiar(s) de 14 cm`, sub: `500 g per motlle · 35–40 min al forn (180 °C)` },
+        { icon: '🎉', title: `Mix festa: ${pouchesB * 2} Mug Cakes + ${pouchesB * 5} Magdalenes`, sub: `Combina microones ràpid avui i forn demà` }
+      ];
+
+      const list = currentLang === 'es' ? combosEs : combosCa;
+      document.getElementById('calc-b-combos').innerHTML = list.map(c => `
+        <div class="p-4 rounded-2xl bg-kraft-100 border border-kraft-300/80 flex items-start gap-3.5">
+          <span class="text-2xl">${c.icon}</span>
+          <div>
+            <div class="font-bold text-espresso-900 text-sm sm:text-base">${c.title}</div>
+            <div class="text-xs text-espresso-700 mt-1">${c.sub}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 4. RECETAS Y TEMPORIZADOR CON WEB AUDIO API
+    // ==========================================
+    let currentRecipeKey = 'mugcake';
+
+    const recipesData = {
+      mugcake: {
+        es: {
+          badge: "Microondas 800 W · 90–120 seg",
+          yield: "1 ración = 125 g (270 kcal · 18,4 g fibra)",
+          name: "Mug Cake esponjoso de malta y vainilla",
+          intro: "La opción favorita del 49% de nuestros probadores: textura tierna, húmeda y sin sensación arenosa en apenas minuto y medio de microondas.",
+          steps: [
+            "Agita ligeramente el envase BagaCake y vierte 125 g de masa (aprox. un cuarto de envase) en una taza apta para microondas.",
+            "Añade tu topping favorito en el centro si deseas un corazón cremoso.",
+            "Introduce la taza en el microondas a máxima potencia (800 W) durante 90 a 120 segundos hasta que suba y cuaje.",
+            "Deja templar 1 minuto antes de disfrutar con cuchara."
+          ],
+          presetSec: 120,
+          presetLabel: "Mug Cake · 800 W"
+        },
+        ca: {
+          badge: "Microones 800 W · 90–120 seg",
+          yield: "1 ració = 125 g (270 kcal · 18,4 g fibra)",
+          name: "Mug Cake esponjós de malta i vainilla",
+          intro: "L'opció preferida del 49% dels nostres tastadors: textura tendra, humida i sense sensació sorrenca en només minut i mig de microones.",
+          steps: [
+            "Agita lleugerament l'envàs BagaCake i aboca 125 g de massa (aprox. un quart d'envàs) en una tassa apta per a microones.",
+            "Afegeix el teu topping preferit al centre si vols un cor cremós.",
+            "Introdueix la tassa al microones a màxima potència (800 W) durant 90 a 120 segons fins que pugi i qualli.",
+            "Deixa temperar 1 minut abans de gaudir-ne amb cullera."
+          ],
+          presetSec: 120,
+          presetLabel: "Mug Cake · 800 W"
+        }
+      },
+      magdalenas: {
+        es: {
+          badge: "Horno / Airfryer 180 °C · 18–20 min",
+          yield: "10 unidades × 50 g (108 kcal · 7,4 g fibra/ud)",
+          name: "Magdalenas rústicas de cereal malteado",
+          intro: "Ideales para desayunos y meriendas de toda la semana. Quedan doradas por fuera y muy jugosas por dentro gracias al aceite de girasol alto oleico y la inulina.",
+          steps: [
+            "Precalienta el horno o airfryer a 180 °C con calor arriba y abajo.",
+            "Coloca 10 cápsulas de papel en una bandeja y dosifica 50 g de masa directamente con el tapón del Doypack (llenando 3/4 de cada cápsula).",
+            "Hornea a 180 °C durante 18–20 minutos hasta que al pinchar con un palillo salga limpio.",
+            "Enfría sobre rejilla y conserva en recipiente hermético hasta 4 días."
+          ],
+          presetSec: 1080,
+          presetLabel: "Magdalenas · 180 °C"
+        },
+        ca: {
+          badge: "Forn / Airfryer 180 °C · 18–20 min",
+          yield: "10 unitats × 50 g (108 kcal · 7,4 g fibra/ut)",
+          name: "Magdalenes rústiques de cereal maltejat",
+          intro: "Ideals per a esmorzars i berenars de tota la setmana. Queden daurades per fora i molt sucoses per dins gràcies a l'oli de gira-sol alt oleic i la inulina.",
+          steps: [
+            "Preescalfa el forn o airfryer a 180 °C amb escalfor a dalt i a baix.",
+            "Col·loca 10 càpsules de paper en una safata i dosifica 50 g de massa directament amb el tap del Doypack (omplint 3/4 de cada càpsula).",
+            "Enforna a 180 °C durant 18–20 minuts fins que en punxar amb un escuradents surti net.",
+            "Refreda sobre reixeta i conserva en recipient hermètic fins a 4 dies."
+          ],
+          presetSec: 1080,
+          presetLabel: "Magdalenes · 180 °C"
+        }
+      },
+      cake: {
+        es: {
+          badge: "Horno 180 °C · 35–40 min",
+          yield: "1 cake Ø 14 cm = 500 g (8 porciones)",
+          name: "Bizcocho Cake artesanal de 14 cm",
+          intro: "Vierte el envase completo en un molde redondo de 14 cm previamente engrasado para compartir en sobremesas saludables.",
+          steps: [
+            "Precalienta el horno a 180 °C y engrasa ligeramente un molde redondo de 14 cm (o fórralo con papel vegetal).",
+            "Vierte los 500 g completos del envase BagaCake ayudándote de su formato flexible.",
+            "Hornea a 180 °C durante 35–40 minutos hasta obtener una superficie dorada y aromática.",
+            "Desmolda templado y acompaña con yogur vegetal o frutos rojos."
+          ],
+          presetSec: 2100,
+          presetLabel: "Cake 14 cm · 180 °C"
+        },
+        ca: {
+          badge: "Forn 180 °C · 35–40 min",
+          yield: "1 cake Ø 14 cm = 500 g (8 porcions)",
+          name: "Bescuit Cake artesanal de 14 cm",
+          intro: "Aboca l'envàs sencer en un motlle rodó de 14 cm prèviament engreixat per compartir en sobretaules saludables.",
+          steps: [
+            "Preescalfa el forn a 180 °C i engreixa lleugerament un motlle rodó de 14 cm (o folra'l amb paper vegetal).",
+            "Aboca els 500 g sencers de l'envàs BagaCake ajudant-te del seu format flexible.",
+            "Enforna a 180 °C durant 35–40 minuts fins a obtenir una superfície daurada i aromàtica.",
+            "Desemmotlla temperat i acompanya amb iogurt vegetal o fruits vermells."
+          ],
+          presetSec: 2100,
+          presetLabel: "Cake 14 cm · 180 °C"
+        }
+      }
+    };
+
+    const toppingsTips = {
+      es: [
+        "💡 <strong>Consejo de chef:</strong> Coloca una onza de chocolate negro 85% en el centro de la masa cruda antes de cocer para conseguir un corazón fundido tipo coulant.",
+        "💡 <strong>Extra saciante:</strong> Añade una cucharadita de crema de cacahuete 100% y 3 rodajas de plátano maduro encima antes de hornear.",
+        "💡 <strong>Toque fresco:</strong> Corona el postre recién salido del horno o microondas con yogur vegetal natural y arándanos frescos."
+      ],
+      ca: [
+        "💡 <strong>Consell de xef:</strong> Col·loca una presa de xocolata negra 85% al centre de la massa crua abans de coure per aconseguir un cor fos tipus coulant.",
+        "💡 <strong>Extra saciant:</strong> Afegeix una culleradeta de crema de cacauet 100% i 3 rodanxes de plàtan madur al damunt abans d'enfornar.",
+        "💡 <strong>Toc fresc:</strong> Corona el postre acabat de sortir del forn o microones amb iogurt vegetal natural i nabius frescos."
+      ]
+    };
+
+    function selectRecipe(key) {
+      currentRecipeKey = key;
+      document.querySelectorAll('.rec-tab').forEach(btn => {
+        if (btn.id === `rec-tab-${key}`) {
+          btn.className = "rec-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all bg-espresso-900 text-kraft-50 shadow-md";
+        } else {
+          btn.className = "rec-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all bg-kraft-50 text-espresso-900 border border-kraft-300 hover:bg-kraft-100";
+        }
+      });
+
+      const data = recipesData[key][currentLang];
+      document.getElementById('rec-badge').textContent = data.badge;
+      document.getElementById('rec-yield').textContent = data.yield;
+      document.getElementById('rec-name').textContent = data.name;
+      document.getElementById('rec-intro').textContent = data.intro;
+      document.getElementById('rec-steps').innerHTML = data.steps.map((s, idx) => `
+        <li class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-malta-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+          <span>${s}</span>
+        </li>
+      `).join('');
+
+      if (!timerInterval) {
+        setTimerPreset(data.presetSec, data.presetLabel);
+      }
+    }
+
+    function selectTopping(idx) {
+      document.querySelectorAll('.top-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = "top-btn p-3 rounded-xl border-2 border-malta-500 bg-malta-500/10 text-left transition-all";
+        } else {
+          btn.className = "top-btn p-3 rounded-xl border border-kraft-300 bg-kraft-100 text-left hover:border-malta-500 transition-all";
+        }
+      });
+      document.getElementById('topping-tip').innerHTML = toppingsTips[currentLang][idx];
+    }
+
+    // Kitchen Timer Logic
+    let timerTotalSeconds = 120;
+    let timerRemainingSeconds = 120;
+    let timerInterval = null;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function setTimerPreset(seconds, label) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerTotalSeconds = seconds;
+      timerRemainingSeconds = seconds;
+      document.getElementById('timer-display').textContent = formatTime(seconds);
+      document.getElementById('timer-preset-label').textContent = label;
+      document.getElementById('timer-progress').style.width = '100%';
+      document.getElementById('timer-ring').classList.remove('timer-active-ring');
+      document.getElementById('timer-status-pill').textContent = currentLang === 'es' ? 'Listo' : 'Llest';
+      document.getElementById('timer-start-btn').innerHTML = `<span>▶</span><span>${currentLang === 'es' ? 'Iniciar cuenta atrás' : 'Iniciar compte enrere'}</span>`;
+    }
+
+    function playTimerBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.36);
+        });
+      } catch (e) {
+        // Fallback silencioso si el navegador bloquea audio
+      }
+    }
+
+    function startTimer() {
+      if (timerInterval) {
+        // Pausar
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('timer-ring').classList.remove('timer-active-ring');
+        document.getElementById('timer-status-pill').textContent = currentLang === 'es' ? 'Pausado' : 'Pausat';
+        document.getElementById('timer-start-btn').innerHTML = `<span>▶</span><span>${currentLang === 'es' ? 'Reanudar' : 'Reprendre'}</span>`;
+        return;
+      }
+
+      if (timerRemainingSeconds <= 0) {
+        timerRemainingSeconds = timerTotalSeconds;
+      }
+
+      document.getElementById('timer-ring').classList.add('timer-active-ring');
+      document.getElementById('timer-status-pill').textContent = currentLang === 'es' ? 'Cocinando...' : 'Cuint...';
+      document.getElementById('timer-start-btn').innerHTML = `<span>⏸</span><span>${currentLang === 'es' ? 'Pausar' : 'Pausar'}</span>`;
+
+      timerInterval = setInterval(() => {
+        timerRemainingSeconds--;
+        document.getElementById('timer-display').textContent = formatTime(timerRemainingSeconds);
+        const pct = (timerRemainingSeconds / timerTotalSeconds) * 100;
+        document.getElementById('timer-progress').style.width = `${pct}%`;
+
+        if (timerRemainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          document.getElementById('timer-ring').classList.remove('timer-active-ring');
+          document.getElementById('timer-status-pill').textContent = currentLang === 'es' ? '¡Listo!' : 'Llest!';
+          document.getElementById('timer-start-btn').innerHTML = `<span>▶</span><span>${currentLang === 'es' ? 'Iniciar de nuevo' : 'Tornar a iniciar'}</span>`;
+          playTimerBeep();
+          showToast(
+            currentLang === 'es' ? '⏰ ¡Tu BagaCake está listo!' : '⏰ El teu BagaCake està llest!',
+            currentLang === 'es' ? 'Retíralo con cuidado y deja templar 1 minuto antes de comer.' : 'Retira’l amb cura i deixa’l temperar 1 minut abans de menjar.',
+            'success'
+          );
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      const label = document.getElementById('timer-preset-label').textContent;
+      setTimerPreset(timerTotalSeconds, label);
+    }
+
+    // ==========================================
+    // 5. TRAZABILIDAD DE CERVECERAS (QR DE LOTE)
+    // ==========================================
+    let currentLotCode = 'BC-REP-01';
+
+    const breweriesData = {
+      'BC-REP-01': {
+        brewery: 'Reptilian Brewery',
+        location: 'El Vendrell (Baix Penedès, Tarragona)',
+        roleEs: 'Proveedor principal de volumen · Recogida semanal coordinada',
+        roleCa: 'Proveïdor principal de volum · Recollida setmanal coordinada',
+        grainEs: '90% Malta clara de cebada + 10% avena malteada',
+        grainCa: '90% Malta clara d’ordi + 10% civada maltejada',
+        capacity: '500 – 1.000 kg bagazo húmedo / semana',
+        sensoryEs: 'Notas suaves a galleta recién horneada, cereal dorado y miel ligera, sin amargor residual.',
+        sensoryCa: 'Notes suaus a galeta acabada d’enfornar, cereal daurat i mel lleugera, sense amargor residual.',
+        collectionTime: '4 h 30 min tras macerado (en bidones alimentarios precintados)',
+        allergensEs: 'Gluten (cebada y avena). Lote libre de maltas torradas oscuras.',
+        allergensCa: 'Gluten (ordi i civada). Lot lliure de maltes torrades fosques.'
+      },
+      'BC-B08-02': {
+        brewery: 'Birra 08',
+        location: 'Barcelona · Barrio del Clot (Barcelonès)',
+        roleEs: 'Socio colaborador piloto I+D · Validación experimental',
+        roleCa: 'Soci col·laborador pilot R+D · Validació experimental',
+        grainEs: '88% Cebada malteada clara Pilsner + 12% trigo malteado',
+        grainCa: '88% Ordi maltejat clar Pilsner + 12% blat maltejat',
+        capacity: '350 – 700 kg bagazo húmedo / lote de elaboración',
+        sensoryEs: 'Perfil limpio, fresco y ligeramente dulce de malta Pilsner urbana de proximidad.',
+        sensoryCa: 'Perfil net, fresc i lleugerament dolç de malta Pilsner urbana de proximitat.',
+        collectionTime: '2 h 15 min tras macerado (circuito corto área metropolitana)',
+        allergensEs: 'Gluten (cebada, trigo y avena de la masa).',
+        allergensCa: 'Gluten (ordi, blat i civada de la massa).'
+      },
+      'BC-CLA-03': {
+        brewery: 'Cerveses Les Clandestines',
+        location: 'Montferri (Alt Camp, Tarragona)',
+        roleEs: 'Proveedor artesanal secundario · Lotes de temporada',
+        roleCa: 'Proveïdor artesanal secundari · Lots de temporada',
+        grainEs: '92% Malta clara Pale Ale + 8% cebada en copos',
+        grainCa: '92% Malta clara Pale Ale + 8% ordi en flocs',
+        capacity: '900 – 1.800 kg bagazo húmedo / mes (~300 kg/lote)',
+        sensoryEs: 'Aroma cálido a pan artesano y cereal tostado suave que armoniza con la vainilla pura.',
+        sensoryCa: 'Aroma càlid a pa artesà i cereal torrat suau que harmonitza amb la vainilla pura.',
+        collectionTime: '5 h 00 min tras macerado en contenedor refrigerado',
+        allergensEs: 'Gluten (cebada y avena).',
+        allergensCa: 'Gluten (ordi i civada).'
+      },
+      'BC-MOS-04': {
+        brewery: 'Cervesa Moska',
+        location: 'Sarrià de Ter (Gironès, Girona)',
+        roleEs: 'Proveedor de microlotes seleccionados',
+        roleCa: 'Proveïdor de microlots seleccionats',
+        grainEs: '95% Malta pálida de cebada + 5% malta caramelo clara',
+        grainCa: '95% Malta pàl·lida d’ordi + 5% malta caramel clara',
+        capacity: '100 – 120 kg bagazo húmedo / lote',
+        sensoryEs: 'Toque sutil a caramelo rubio y cereal malteado, ideal para mug cake con chocolate negro.',
+        sensoryCa: 'Toc subtil a caramel ros i cereal maltejat, ideal per a mug cake amb xocolata negra.',
+        collectionTime: '6 h 00 min tras macerado',
+        allergensEs: 'Gluten (cebada y avena).',
+        allergensCa: 'Gluten (ordi i civada).'
+      },
+      'BC-CAC-05': {
+        brewery: 'CAC · Cervesers Artesans de Catalunya',
+        location: 'Cataluña (Red de elaboración cooperativa)',
+        roleEs: 'Red de contingencia y abastecimiento continuo',
+        roleCa: 'Xarxa de contingència i abastiment continu',
+        grainEs: '85–95% Cebada malteada clara seleccionada',
+        grainCa: '85–95% Ordi maltejat clar seleccionat',
+        capacity: '10.000 – 12.000 kg bagazo húmedo / año',
+        sensoryEs: 'Equilibrio aromático estandarizado tras mezcla de lotes claros y molienda fina (<200 µm).',
+        sensoryCa: 'Equilibri aromàtic estandarditzat després de mescla de lots clars i mòlta fina (<200 µm).',
+        collectionTime: 'Menos de 8 h tras finalización de macerado',
+        allergensEs: 'Gluten (cebada, avena y posible presencia de trigo).',
+        allergensCa: 'Gluten (ordi, civada i possible presència de blat).'
+      }
+    };
+
+    function selectLot(code) {
+      const normalized = code.trim().toUpperCase();
+      if (!breweriesData[normalized]) {
+        showToast(
+          currentLang === 'es' ? 'Código de lote no encontrado' : 'Codi de lot no trobat',
+          currentLang === 'es' ? 'Prueba con BC-REP-01, BC-B08-02, BC-CLA-03, BC-MOS-04 o BC-CAC-05.' : 'Prova amb BC-REP-01, BC-B08-02, BC-CLA-03, BC-MOS-04 o BC-CAC-05.',
+          'info'
+        );
+        return;
+      }
+
+      currentLotCode = normalized;
+      document.getElementById('lot-input').value = normalized;
+
+      document.querySelectorAll('.lot-chip').forEach(chip => {
+        if (chip.dataset.lot === normalized) {
+          chip.className = "lot-chip px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-malta-500 text-white transition-all shadow-sm";
+        } else {
+          chip.className = "lot-chip px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-kraft-200 text-espresso-900 hover:bg-kraft-300 transition-all";
+        }
+      });
+
+      const b = breweriesData[normalized];
+      const isEs = currentLang === 'es';
+
+      document.getElementById('brewery-card').innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-kraft-200">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-salvia-600/15 text-salvia-700 text-xs font-extrabold mb-2">
+              <span>✓ ${isEs ? 'Lote Verificado' : 'Lot Verificat'} · ${normalized}</span>
+            </div>
+            <h3 class="font-serif font-extrabold text-2xl sm:text-3xl text-espresso-900">${b.brewery}</h3>
+            <p class="text-sm text-espresso-700 font-medium mt-0.5">📍 ${b.location}</p>
+          </div>
+          <div class="bg-espresso-900 text-kraft-50 px-5 py-3.5 rounded-2xl text-right">
+            <div class="text-[11px] uppercase tracking-wider text-malta-400 font-bold">${isEs ? 'Bagazo rescatado / envase' : 'Bagàs rescatat / envàs'}</div>
+            <div class="font-serif font-extrabold text-2xl">506 g</div>
+            <div class="text-[11px] text-kraft-300">${b.capacity}</div>
+          </div>
+        </div>
+
+        <!-- 4-Step Supply Chain Timeline -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+          <div class="p-4 rounded-2xl bg-kraft-100 border border-kraft-300/60">
+            <div class="text-xs font-extrabold text-malta-600 uppercase">1. ${isEs ? 'Origen Macerado' : 'Origen Macerat'}</div>
+            <div class="text-sm font-bold text-espresso-900 mt-1">${isEs ? b.grainEs : b.grainCa}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-kraft-100 border border-kraft-300/60">
+            <div class="text-xs font-extrabold text-malta-600 uppercase">2. ${isEs ? 'Recogida < 24 h' : 'Recollida < 24 h'}</div>
+            <div class="text-sm font-bold text-espresso-900 mt-1">${b.collectionTime}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-kraft-100 border border-kraft-300/60">
+            <div class="text-xs font-extrabold text-malta-600 uppercase">3. ${isEs ? 'Bio-Funcionalización' : 'Bio-Funcionalització'}</div>
+            <div class="text-sm font-bold text-espresso-900 mt-1">${isEs ? 'Hidrólisis enzimática suave + molienda fina (<200 µm)' : 'Hidròlisi enzimàtica suau + mòlta fina (<200 µm)'}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-kraft-100 border border-kraft-300/60">
+            <div class="text-xs font-extrabold text-malta-600 uppercase">4. ${isEs ? '5ª Gama Refrigerada' : '5a Gama Refrigerada'}</div>
+            <div class="text-sm font-bold text-espresso-900 mt-1">${isEs ? 'Pasteurización suave y envasado Mono-PE (0–4 °C)' : 'Pasteurització suau i envasament Mono-PE (0–4 °C)'}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm bg-kraft-200/60 p-4 rounded-2xl">
+          <div>
+            <strong class="text-espresso-900">${isEs ? 'Perfil sensorial del lote:' : 'Perfil sensorial del lot:'}</strong>
+            <span class="text-espresso-800">${isEs ? b.sensoryEs : b.sensoryCa}</span>
+          </div>
+          <div>
+            <strong class="text-espresso-900">${isEs ? 'Control de alérgenos:' : 'Control d’al·lèrgens:'}</strong>
+            <span class="text-espresso-800">${isEs ? b.allergensEs : b.allergensCa}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function lookupLotFromInput() {
+      const val = document.getElementById('lot-input').value;
+      selectLot(val);
+    }
+
+    // ==========================================
+    // 6. NUTRICIÓN E INGREDIENTES TRANSPARENTES
+    // ==========================================
+    function setNutriMode(mode) {
+      const btn100 = document.getElementById('nutri-btn-100');
+      const btn125 = document.getElementById('nutri-btn-125');
+      const factor = mode === '125' ? 1.25 : 1;
+
+      if (mode === '100') {
+        btn100.className = "px-3 py-1 rounded-lg text-xs font-bold bg-espresso-900 text-white";
+        btn125.className = "px-3 py-1 rounded-lg text-xs font-bold text-espresso-900";
+      } else {
+        btn125.className = "px-3 py-1 rounded-lg text-xs font-bold bg-espresso-900 text-white";
+        btn100.className = "px-3 py-1 rounded-lg text-xs font-bold text-espresso-900";
+      }
+
+      const fmt = (val) => (val * factor).toFixed(1).replace('.', ',');
+      document.getElementById('n-val-energy').textContent = `${Math.round(903 * factor)} kJ / ${Math.round(216 * factor)} kcal`;
+      document.getElementById('n-val-fat').textContent = `${fmt(9.9)} g`;
+      document.getElementById('n-val-sat').textContent = `${fmt(1.2)} g`;
+      document.getElementById('n-val-carbs').textContent = `${fmt(41.9)} g`;
+      document.getElementById('n-val-sugars').textContent = `${fmt(2.1)} g`;
+      document.getElementById('n-val-polyols').textContent = `${fmt(9.0)} g`;
+      document.getElementById('n-val-fiber').textContent = `${fmt(14.7)} g`;
+      document.getElementById('n-val-protein').textContent = `${fmt(6.1)} g`;
+      document.getElementById('n-val-salt').textContent = `${fmt(1.1)} g`;
+    }
+
+    const ingredientsList = [
+      {
+        pct: '38,0%',
+        nameEs: 'Bebida vegetal de avena',
+        nameCa: 'Beguda vegetal de civada',
+        descEs: 'Fase líquida sin azúcares añadidos (agua, avena, aceite de girasol y sal). Hidrata la fibra y aporta fluidez para dosificar directamente desde el tapón.',
+        descCa: 'Fase líquida sense sucres afegits (aigua, civada, oli de gira-sol i sal). Hidrata la fibra i aporta fluïdesa per dosificar directament des del tap.'
+      },
+      {
+        pct: '22,0%',
+        nameEs: 'Harina de bagazo funcionalizada',
+        nameCa: 'Farina de bagàs funcionalitzada',
+        descEs: 'Nuestro ingrediente estrella rescatado de cerveceras catalanas, tratado enzimáticamente y micronizado (<200 µm) para aportar fibra, proteína y sabor a malta sin textura arenosa.',
+        descCa: 'El nostre ingredient estrella rescatat de cerveseres catalanes, tractat enzimàticament i micronitzat (<200 µm) per aportar fibra, proteïna i gust de malta sense textura sorrenca.'
+      },
+      {
+        pct: '13,0%',
+        nameEs: 'Harina integral de avena fina',
+        nameCa: 'Farina integral de civada fina',
+        descEs: 'Aporta estructura amilácea y suavidad a la miga, complementando las proteínas del bagazo cervecero.',
+        descCa: 'Aporta estructura amilàcia i suavitat a la molla, complementant les proteïnes del bagàs cerveser.'
+      },
+      {
+        pct: '9,0%',
+        nameEs: 'Eritritol (E-968)',
+        nameCa: 'Eritritol (E-968)',
+        descEs: 'Edulcorante natural obtenido por fermentación con cero calorías y bajo índice glucémico. Ayuda además a reducir la actividad de agua (aw) para conservar la masa fresca.',
+        descCa: 'Edulcorant natural obtingut per fermentació amb zero calories i baix índex glucèmic. Ajuda a més a reduir l’activitat d’aigua (aw) per conservar la massa fresca.'
+      },
+      {
+        pct: '7,0%',
+        nameEs: 'Aceite de girasol alto oleico',
+        nameCa: 'Oli de gira-sol alt oleic',
+        descEs: 'Grasa vegetal insaturada que permanece líquida en refrigeración (0–4 °C), garantizando jugosidad tras el horneado.',
+        descCa: 'Greix vegetal insaturat que es manté líquid en refrigeració (0–4 °C), garantint sucositat després de la cocció.'
+      },
+      {
+        pct: '6,0%',
+        nameEs: 'Almidón nativo de maíz',
+        nameCa: 'Midó natiu de blat de moro',
+        descEs: 'Gelatiniza rápidamente al alcanzar los 65–80 °C, atrapando las burbujas de aire para lograr un bizcocho alto y esponjoso.',
+        descCa: 'Gelatinitza ràpidament en assolir els 65–80 °C, atrapant les bombolles d’aire per aconseguir un bescuit alt i esponjós.'
+      },
+      {
+        pct: '3,0%',
+        nameEs: 'Inulina (fibra de achicoria)',
+        nameCa: 'Inulina (fibra de xicoira)',
+        descEs: 'Fibra soluble prebiótica con efecto humectante que retiene la humedad interior del mug cake y las magdalenas.',
+        descCa: 'Fibra soluble prebiòtica amb efecte humectant que reté la humitat interior del mug cake i les magdalenes.'
+      },
+      {
+        pct: '1,3%',
+        nameEs: 'Gasificante térmico retardado',
+        nameCa: 'Gasificant tèrmic retardat',
+        descEs: 'Combinación de SAPP lento y bicarbonato sódico: permanece inactivo en frío (0–4 °C) para que el envase no se infle y libera CO₂ solo al cocer (>60 °C).',
+        descCa: 'Combinació de SAPP lent i bicarbonat sòdic: roman inactiu en fred (0–4 °C) perquè l’envàs no s’infli i allibera CO₂ només en coure (>60 °C).'
+      },
+      {
+        pct: '0,3%',
+        nameEs: 'Goma xantana (E-415)',
+        nameCa: 'Goma xantana (E-415)',
+        descEs: 'Estabilizante reológico natural que mantiene la fibra de bagazo perfectamente suspendida sin separación de fases.',
+        descCa: 'Estabilitzant reològic natural que manté la fibra de bagàs perfectament suspesa sense separació de fases.'
+      },
+      {
+        pct: '0,4%',
+        nameEs: 'Vainilla pura molida y sal marina',
+        nameCa: 'Vainilla pura mòlta i sal marina',
+        descEs: '0,2% de extracto/vainilla natural y 0,2% de sal marina fina para redondear las notas de cereal malteado.',
+        descCa: '0,2% d’extracte/vainilla natural i 0,2% de sal marina fina per arrodonir les notes de cereal maltejat.'
+      }
+    ];
+
+    let selectedIngIdx = 1;
+
+    function renderIngredients() {
+      const isEs = currentLang === 'es';
+      document.getElementById('ingredients-grid').innerHTML = ingredientsList.map((ing, idx) => {
+        const active = idx === selectedIngIdx;
+        return `
+          <button onclick="selectIngredient(${idx})" class="p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${active ? 'bg-espresso-900 text-kraft-50 border-espresso-900 shadow-sm' : 'bg-kraft-100 text-espresso-900 border-kraft-300 hover:border-malta-500'}">
+            <span class="text-xs sm:text-sm font-semibold truncate">${isEs ? ing.nameEs : ing.nameCa}</span>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-md ${active ? 'bg-malta-500 text-white' : 'bg-kraft-200 text-espresso-800'}">${ing.pct}</span>
+          </button>
+        `;
+      }).join('');
+
+      const item = ingredientsList[selectedIngIdx];
+      document.getElementById('ingredient-detail-box').innerHTML = `
+        <div class="flex items-center justify-between mb-1">
+          <strong class="text-malta-400 font-serif text-base">${isEs ? item.nameEs : item.nameCa} (${item.pct})</strong>
+          <span class="text-[10px] uppercase tracking-wider text-kraft-300">${isEs ? 'Función tecnológica' : 'Funció tecnològica'}</span>
+        </div>
+        <p class="text-kraft-100 leading-relaxed">${isEs ? item.descEs : item.descCa}</p>
+      `;
+    }
+
+    function selectIngredient(idx) {
+      selectedIngIdx = idx;
+      renderIngredients();
+    }
+
+    // ==========================================
+    // 7. PUNTOS DE VENTA Y CONTACTO
+    // ==========================================
+    let currentStoreFilter = 'all';
+
+    const storesList = [
+      {
+        type: 'super',
+        tagEs: 'Supermercados · Refrigerados',
+        tagCa: 'Supermercats · Refrigerats',
+        name: 'Lineal Frescos Saludables (Área Metropolitana BCN)',
+        city: 'Barcelona · L’Hospitalet · Badalona · Sabadell',
+        descEs: 'Disponible en la sección de masas frescas y postres vegetales refrigerados (0–4 °C).',
+        descCa: 'Disponible a la secció de masses fresques i postres vegetals refrigerats (0–4 °C).'
+      },
+      {
+        type: 'eco',
+        tagEs: 'Tiendas Eco y Km 0',
+        tagCa: 'Botigues Eco i Km 0',
+        name: 'Cooperativas de Consumo y Alimentación Sostenible',
+        city: 'Gràcia · Poblenou · Sant Cugat · Girona · Tarragona',
+        descEs: 'Comercios especializados en economía circular, productos upcycled y alimentación rica en fibra.',
+        descCa: 'Comerços especialitzats en economia circular, productes upcycled i alimentació rica en fibra.'
+      },
+      {
+        type: 'beer',
+        tagEs: 'Taprooms Cerveceros',
+        tagCa: 'Taprooms Cervesers',
+        name: 'Espacios Birra 08 & Reptilian Brewery',
+        city: 'Barcelona (El Clot) · El Vendrell',
+        descEs: 'Llévate a casa el postre elaborado con el bagazo de las mismas cervezas que acabas de degustar.',
+        descCa: 'Emporta’t a casa el postre elaborat amb el bagàs de les mateixes cerveses que acabes de tastar.'
+      }
+    ];
+
+    function filterStores(type) {
+      currentStoreFilter = type;
+      document.querySelectorAll('.store-filter-btn').forEach(btn => {
+        if (btn.dataset.filter === type) {
+          btn.className = "store-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-espresso-900 text-white";
+        } else {
+          btn.className = "store-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-kraft-200 text-espresso-900 hover:bg-kraft-300";
+        }
+      });
+      renderStores(type);
+    }
+
+    function renderStores(type) {
+      const isEs = currentLang === 'es';
+      const filtered = type === 'all' ? storesList : storesList.filter(s => s.type === type);
+      document.getElementById('stores-grid').innerHTML = filtered.map(s => `
+        <div class="bg-kraft-50 rounded-3xl p-6 shadow-card border border-kraft-300/80 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-salvia-600/15 text-salvia-700 text-[11px] font-extrabold mb-3">
+              ${isEs ? s.tagEs : s.tagCa}
+            </span>
+            <h3 class="font-serif font-bold text-lg text-espresso-900">${s.name}</h3>
+            <p class="text-xs font-bold text-malta-600 mt-1">📍 ${s.city}</p>
+            <p class="text-sm text-espresso-700 mt-3 leading-relaxed">${isEs ? s.descEs : s.descCa}</p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-kraft-200 text-xs font-bold text-espresso-800 flex items-center justify-between">
+            <span>PVP Ref.: 5,49 € (500 g)</span>
+            <span class="text-salvia-700">❄️ 0–4 °C</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('contact-name').value;
+      e.target.reset();
+      showToast(
+        currentLang === 'es' ? `¡Gracias, ${name}!` : `Gràcies, ${name}!`,
+        currentLang === 'es'
+          ? 'Hemos registrado tu contacto en la red circular de BagaCake. Te escribiremos muy pronto.'
+          : 'Hem registrat el teu contacte a la xarxa circular de BagaCake. T’escriurem ben aviat.',
+        'success'
+      );
+    }
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      recalcModeA();
+      selectRecipe('mugcake');
+      selectLot('BC-REP-01');
+      renderIngredients();
+      renderStores('all');
+    });
+  </script>
+</body>
+</html>
